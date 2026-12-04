@@ -48,7 +48,7 @@ function Index() {
   const [active, setActive] = useState(() => Math.max(0, firstFailureIndex(initial)));
   const [hover, setHover] = useState<number | null>(null);
   const [mode, setMode] = useState<Mode>("throughput");
-  const [task, setTask] = useState<0 | 1 | 2>(0);
+  const [step, setStep] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [announce, setAnnounce] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -59,11 +59,22 @@ function Index() {
   const current = result.points[Math.min(active, result.points.length - 1)];
   const modes = ["throughput", "speedup", ...(hasMemory ? ["memory"] as const : [])] as Mode[];
 
-  // Guided judge task: the point with the highest recorded speedup, then the first capacity-only point.
+  // Guided path uses Halo's recorded speedup and statuses only; nothing is recomputed from medians.
   const fastest = result.points.reduce((best, p, i) => (p.speedup !== null && (best < 0 || p.speedup > (result.points[best]?.speedup ?? 0)) ? i : best), -1);
   const capacity = result.points.findIndex((p) => pointStatus(p) === "head-only");
   const fastP = result.points[fastest];
   const fastFails = fastP ? failedChecks(fastP) : [];
+  const capP = result.points[capacity];
+  const steps = [
+    fastP && { title: "The apparent gain", target: fastest, mode: "speedup" as Mode,
+      text: `${fastP.point} carries Halo's highest recorded speedup, ${fastP.speedup?.toFixed(2)}×. On the plot alone it looks like the win.` },
+    fastP && { title: "The failed check", target: fastest, mode: "throughput" as Mode,
+      text: fastFails.length > 0
+        ? `Halo rejected it: ${fastFails.map((c) => c.name).join(", ")} failed. Training no longer matched the baseline, so this speed cannot count.`
+        : "Its checks pass, so this speedup stands." },
+    capP && { title: "The capacity edge", target: capacity, mode: "throughput" as Mode,
+      text: `${capP.point} fits only on the patch. There is no baseline speed, so no speedup applies — this is a capacity result.` },
+  ].filter((s): s is { title: string; target: number; mode: Mode; text: string } => Boolean(s));
 
   const pick = useCallback((i: number, r: HaloResult = result) => {
     setActive(i);
@@ -71,12 +82,20 @@ function Index() {
     if (p) setAnnounce(`Selected ${String(i + 1)} of ${String(r.points.length)}. ${summary(p, rateUnit(r))}`);
   }, [result]);
 
+  const goStep = (k: number) => {
+    const s = steps[k];
+    if (!s) return;
+    setStep(k);
+    setMode(s.mode);
+    pick(s.target);
+  };
+
   const accept = (r: HaloResult, name: string) => {
     setResult(r);
     setFileName(name);
     setError(null);
     setHover(null);
-    setTask(0);
+    setStep(null);
     if (mode === "memory" && !r.points.some((p) => p.basePeak !== null || p.headPeak !== null)) setMode("throughput");
     pick(Math.max(0, firstFailureIndex(r)), r);
   };
@@ -87,7 +106,8 @@ function Index() {
     else setError(`${file.name} could not be opened: ${parsed.error} The previous result is still shown.`);
   };
 
-  const modeName = (m: Mode) => (m === "throughput" ? "Throughput" : m === "speedup" ? "Halo speedup" : "Peak GiB");
+  const modeName = (m: Mode) => (m === "throughput" ? "Throughput" : m === "speedup" ? "Halo speedup" : "Peak memory");
+  const cur = step === null ? null : steps[step];
 
   return (
     <div
@@ -102,122 +122,112 @@ function Index() {
       }}
     >
       {dragging && (
-        <div className="pointer-events-none fixed inset-3 z-50 flex items-center justify-center border-2 border-dashed border-accent bg-background/85">
-          <p className="font-serif text-3xl">Drop a Halo result.json</p>
+        <div className="pointer-events-none fixed inset-4 z-50 flex items-center justify-center rounded-3xl border-2 border-dashed border-signal bg-background/85">
+          <p className="text-2xl font-light">Drop a Halo result.json</p>
         </div>
       )}
-      <header className="border-b border-foreground">
-        <div className="mx-auto max-w-[1400px] px-4 py-2 sm:px-8">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-              <span className="flex shrink-0 items-center gap-2">
-                <Logo className="size-6" />
-                <span className="text-xs font-semibold uppercase tracking-[0.22em]">Splitframe</span>
-              </span>
-              <span className="hidden min-w-0 truncate font-mono text-xs md:inline">
-                {result.modelId ?? "model unavailable"} <span className="text-muted-foreground">· {result.row} · {result.method ?? "—"}</span>
-              </span>
-            </div>
-            <div className="flex items-center gap-1">
-              <button type="button" onClick={() => accept(loadExample(), "example-result.json")} aria-label="Restore example" className="px-2 py-1.5 text-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
-                <span className="sm:hidden">Example</span><span className="hidden sm:inline">Restore example</span>
-              </button>
-              <button type="button" onClick={() => inputRef.current?.click()} className="bg-foreground px-3 py-1.5 text-xs font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                Open result
-              </button>
-              <input ref={inputRef} type="file" accept=".json,application/json" className="sr-only" aria-label="Open result file" tabIndex={-1}
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) void readFile(f); e.target.value = ""; }} />
+      <header className="mx-auto max-w-[1400px] px-4 pt-5 sm:px-8">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Logo className="size-7 shrink-0" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold tracking-[0.2em] uppercase">Splitframe</p>
+              <p className="truncate text-xs text-muted-foreground">{result.modelId ?? "model unavailable"} · {result.row}</p>
             </div>
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-rule pt-1.5 font-mono text-[11px]">
-            {result.synthetic && (
-              <span data-testid="synthetic-label" title={result.syntheticDescription ?? undefined} className="bg-accent px-1.5 py-0.5 font-sans font-semibold uppercase tracking-[0.14em] text-accent-foreground">
-                {result.syntheticLabel ?? "Synthetic data"} · not real measurements
-              </span>
-            )}
-            {result.pointsComplete === false && (
-              <span className="border border-foreground px-1.5 py-px font-sans font-semibold uppercase tracking-[0.14em]">Partial sweep · {result.pointsMissing.length} missing</span>
-            )}
-            <span className={`font-sans font-semibold ${head.tone === "fail" ? "text-accent" : ""}`}>{head.tone === "fail" ? "✕ Row failed" : `✓ ${head.text}`}</span>
-            <span className="text-muted-foreground">
-              gain {result.verdict.gain === null ? "unavailable" : `${result.verdict.gain.toFixed(2)}×`}{!result.verdict.pass && " (void)"}
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => accept(loadExample(), "example-result.json")} aria-label="Restore example" className="rounded-full px-3 py-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+              <span className="sm:hidden">Example</span><span className="hidden sm:inline">Restore example</span>
+            </button>
+            <button type="button" onClick={() => inputRef.current?.click()} className="rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background shadow-[0_8px_30px_-8px_color-mix(in_oklab,var(--signal)_60%,transparent)] transition-transform hover:-translate-y-px motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              Open result
+            </button>
+            <input ref={inputRef} type="file" accept=".json,application/json" className="sr-only" aria-label="Open result file" tabIndex={-1}
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) void readFile(f); e.target.value = ""; }} />
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          {result.synthetic && (
+            <span data-testid="synthetic-label" title={result.syntheticDescription ?? undefined} className="inline-flex items-center gap-2 rounded-full bg-foreground/[0.06] px-3 py-1 text-muted-foreground ring-1 ring-foreground/10">
+              <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
+              {result.syntheticLabel ?? "Synthetic data"} — synthetic UI data
             </span>
-            <span className="min-w-0 break-all text-muted-foreground"><span className="md:hidden">{result.modelId} · </span>{result.baseCommit ?? "?"} → {result.headCommit ?? "?"} · {fileName}</span>
-          </div>
+          )}
+          <span className={`font-semibold ${head.tone === "fail" ? "text-accent" : "text-signal"}`}>{head.tone === "fail" ? "Row failed" : head.text}</span>
+          {result.pointsComplete === false && <span className="text-muted-foreground">Partial sweep · {result.pointsMissing.length} points missing</span>}
+          <span className="text-muted-foreground">Reported gain {result.verdict.gain === null ? "unavailable" : `${result.verdict.gain.toFixed(2)}×`}{!result.verdict.pass && " · void while the row fails"}</span>
+          <span className="min-w-0 break-all text-muted-foreground/80">{result.baseCommit ?? "?"} → {result.headCommit ?? "?"} · {fileName}</span>
         </div>
       </header>
 
       <main className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-8">
         {error && (
-          <p role="alert" className="mt-3 border-l-[3px] border-accent bg-card px-4 py-2 text-sm">{error}</p>
+          <p role="alert" className="mt-4 rounded-xl bg-accent/10 px-4 py-3 text-sm ring-1 ring-accent/30">{error}</p>
         )}
 
-        <div className="mt-3 grid gap-x-0 gap-y-6 lg:grid-cols-[minmax(0,1fr)_25rem]">
-          <div className="min-w-0 lg:border-r lg:border-foreground lg:pr-5">
-            <div className="grid grid-cols-1 items-center gap-3 border-b border-rule pb-3 sm:flex sm:flex-wrap sm:justify-between">
-              <div className="min-w-0 text-sm" aria-live="off">
-                {fastest >= 0 && task === 0 && (
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <span><span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Judge task · </span><span className="font-serif text-lg italic">Would you accept the fastest-looking point?</span></span>
-                    <button type="button" onClick={() => { pick(fastest); setTask(1); }} className="border border-accent px-3 py-1 text-xs font-semibold text-accent hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                      Inspect evidence →
-                    </button>
-                  </p>
-                )}
-                {fastP && task === 1 && (
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-2 motion-safe:animate-sf-in">
-                    <span>
-                      <b className="font-mono">{fastP.key}</b> looks {fastP.speedup?.toFixed(2)}× faster{fastFails.length > 0
-                        ? <>, but Halo <b className="text-accent">rejected it: {fastFails.map((c) => c.name).join(", ")} failed</b>. Not acceptable.</>
-                        : <> and its checks pass.</>}
-                    </span>
-                    {capacity >= 0 && (
-                      <button type="button" onClick={() => { pick(capacity); setTask(2); }} className="border border-foreground px-3 py-1 text-xs font-semibold hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                        Next: capacity-only at {result.points[capacity]?.key.replace(/x1$/, "")} →
-                      </button>
-                    )}
-                  </p>
-                )}
-                {task === 2 && capacity >= 0 && (
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-2 motion-safe:animate-sf-in">
-                    <span><b className="font-mono">{result.points[capacity]?.key}</b> fits only on the patch: a capacity result with no baseline, so no speedup.</span>
-                    <button type="button" onClick={() => { pick(fastest); setTask(0); }} className="px-2 py-1 text-xs underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring">
-                      Back to {fastP?.key.replace(/x1$/, "")}
-                    </button>
-                  </p>
-                )}
-              </div>
-              <div role="group" aria-label="Plot axis" className="flex shrink-0 border border-foreground bg-card p-0.5 text-xs">
+        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <section aria-label="Evidence plot" className="stage-atmosphere min-w-0 self-start rounded-3xl p-3 pt-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-3 sm:px-3">
+              <div role="group" aria-label="Plot axis" className="flex rounded-full bg-background/60 p-1 text-sm ring-1 ring-foreground/10">
                 {modes.map((m) => (
                   <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setAnnounce(`Axis: ${modeName(m)}. Selection kept.`); }}
-                    className={`px-2.5 py-1.5 font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-3 ${mode === m ? "bg-foreground text-background shadow-[inset_0_2px_0_oklch(0_0_0/35%)]" : "hover:bg-muted"}`}>
+                    className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors sm:text-sm duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-4 ${mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}>
                     {modeName(m)}
                   </button>
                 ))}
               </div>
+              <p className="hidden text-xs text-muted-foreground md:block">Drag across rows or use ↑ ↓ to scrub</p>
             </div>
-            <div className="mt-2">
-              <Plot result={result} mode={mode} unit={unit} active={active} hover={hover} onPick={pick} onHover={setHover} />
-            </div>
-          </div>
-          <div className="min-w-0 lg:pl-5">
-            <div className="lg:sticky lg:top-3">
+            <Plot result={result} mode={mode} unit={unit} active={active} hover={hover} onPick={(i) => { pick(i); }} onHover={setHover} />
+          </section>
+
+          <aside className="min-w-0" aria-label="Selected point">
+            <div className="flex flex-col gap-4 lg:sticky lg:top-5">
+              {steps.length > 0 && (
+                <nav aria-label="Guided path" className="rounded-2xl bg-surface/70 p-4 ring-1 ring-foreground/[0.06]">
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Guided path · {steps.length} steps</p>
+                  <ol className="mt-2 grid grid-cols-3 gap-1.5">
+                    {steps.map((s, k) => (
+                      <li key={s.title}>
+                        <button type="button" aria-current={step === k ? "step" : undefined} onClick={() => goStep(k)}
+                          className={`h-full w-full rounded-xl px-2 py-2 text-left text-xs leading-tight transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring ${step === k ? "bg-signal/15 text-foreground ring-1 ring-signal/40" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`}>
+                          <span className="block tabular-nums text-signal">{k + 1}</span>{s.title}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                  {cur ? (
+                    <div key={step} className="mt-3 motion-safe:animate-sf-in">
+                      <p className="text-sm leading-relaxed">{cur.text}</p>
+                      <div className="mt-2 flex gap-3 text-xs">
+                        {step !== null && step < steps.length - 1 ? (
+                          <button type="button" onClick={() => goStep(step + 1)} className="font-semibold text-signal hover:underline focus-visible:outline-2 focus-visible:outline-ring">Next: {steps[step + 1]?.title} →</button>
+                        ) : (
+                          <button type="button" onClick={() => setStep(null)} className="text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">End path</button>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => goStep(0)} className="mt-3 text-sm font-semibold text-signal hover:underline focus-visible:outline-2 focus-visible:outline-ring">Would you accept the fastest-looking point? Start →</button>
+                  )}
+                </nav>
+              )}
               {current ? <Inspector p={current} unit={unit} index={active} total={result.points.length} /> : <p className="text-sm text-muted-foreground">This file has no points.</p>}
             </div>
-          </div>
+          </aside>
         </div>
         <p className="sr-only" aria-live="polite">{announce}</p>
 
-        <details className="group mt-10 border-t border-foreground">
-          <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
-            <span className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">▸</span> Numeric table
+        <details className="group mt-10 rounded-2xl bg-surface/60 px-4 ring-1 ring-foreground/[0.06] sm:px-6">
+          <summary className="cursor-pointer list-none py-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            <span className="mr-2 inline-block text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>Numeric table
           </summary>
-          <DataTable result={result} unit={unit} active={active} onPick={pick} />
+          <div className="pb-4"><DataTable result={result} unit={unit} active={active} onPick={pick} /></div>
         </details>
 
-        <section className="mt-8 grid gap-10 border-t border-rule pt-6 md:grid-cols-2">
+        <section className="mt-8 grid gap-10 px-1 pt-6 md:grid-cols-2">
           <div>
-            <h2 className="font-serif text-2xl font-light">How Halo measures</h2>
+            <h2 className="text-xl font-semibold">How Halo measures</h2>
             <p className="mt-3 max-w-prose text-sm leading-relaxed">
               Halo runs the baseline and patched commits on the same workloads and writes the comparison; Splitframe only reads that evidence file, locally in your browser.
             </p>
@@ -226,12 +236,12 @@ function Index() {
             </p>
             <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
               {([["Benchmark protocol", LINKS.protocol], ["Judging code", LINKS.judging], ["Result writer", LINKS.writer], ["Gemma workload config", LINKS.config], ["Halo repository", LINKS.repo], ["Halo docs", LINKS.docs], ["Participant guide", LINKS.guide], ["Optimization rules", LINKS.rules], ["Lovable partner guide", LINKS.lovable]] as const).map(([t, h]) => (
-                <li key={t}><a href={h} target="_blank" rel="noreferrer" className="underline decoration-rule underline-offset-4 hover:decoration-accent">{t} ↗</a></li>
+                <li key={t}><a href={h} target="_blank" rel="noreferrer" className="underline decoration-foreground/20 underline-offset-4 hover:decoration-signal">{t} ↗</a></li>
               ))}
             </ul>
           </div>
           <div>
-            <h2 className="font-serif text-2xl font-light">Provenance</h2>
+            <h2 className="text-xl font-semibold">Provenance</h2>
             <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-sm">
               {([
                 ["Baseline commit", result.baseCommit],
@@ -244,7 +254,7 @@ function Index() {
               ] as const).map(([k, v]) => (
                 <div key={k} className="contents">
                   <dt className="text-muted-foreground">{k}</dt>
-                  <dd className="break-words font-mono">{v ?? <span className="text-muted-foreground">unavailable</span>}</dd>
+                  <dd className="break-words tabular-nums">{v ?? <span className="text-muted-foreground">unavailable</span>}</dd>
                 </div>
               ))}
             </dl>

@@ -65,8 +65,11 @@
   --color-rule: var(--rule);
   --color-grid: var(--grid);
   --font-serif: "Source Serif 4", Georgia, serif;
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "Source Sans 3", system-ui, sans-serif;
+  --color-signal: var(--signal);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --font-mono: "Source Sans 3", system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -78,31 +81,36 @@
 }
 
 :root {
-  --radius: 0.125rem;
-  --paper: oklch(0.963 0.008 91);
-  --ink: oklch(0.225 0.004 165);
-  --vermilion: oklch(0.555 0.155 33);
-  --rule: oklch(0.225 0.004 165 / 18%);
-  --grid: oklch(0.225 0.004 165 / 7%);
+  color-scheme: dark;
+  --radius: 0.875rem;
+  --paper: oklch(0.185 0.032 262);
+  --ink: oklch(0.955 0.012 250);
+  --vermilion: oklch(0.72 0.14 30);
+  --signal: oklch(0.8 0.09 220);
+  --surface: oklch(0.225 0.035 262);
+  --surface-2: oklch(0.26 0.038 262);
+  --shadow-soft: 0 30px 80px -30px oklch(0.05 0.03 262 / 80%), 0 1px 0 oklch(1 0 0 / 5%) inset;
+  --rule: oklch(0.9 0.02 250 / 9%);
+  --grid: oklch(0.9 0.02 250 / 5%);
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: oklch(0.975 0.006 91);
+  --card: var(--surface);
   --card-foreground: var(--ink);
-  --popover: oklch(0.975 0.006 91);
+  --popover: var(--surface);
   --popover-foreground: var(--ink);
   --primary: var(--ink);
   --primary-foreground: var(--paper);
-  --secondary: oklch(0.925 0.01 91);
+  --secondary: var(--surface-2);
   --secondary-foreground: var(--ink);
-  --muted: oklch(0.925 0.01 91);
-  --muted-foreground: oklch(0.45 0.008 120);
+  --muted: var(--surface-2);
+  --muted-foreground: oklch(0.72 0.025 255);
   --accent: var(--vermilion);
-  --accent-foreground: var(--paper);
+  --accent-foreground: oklch(0.16 0.03 262);
   --destructive: var(--vermilion);
   --destructive-foreground: var(--paper);
   --border: var(--rule);
-  --input: oklch(0.225 0.004 165 / 30%);
-  --ring: var(--vermilion);
+  --input: oklch(0.9 0.02 250 / 18%);
+  --ring: var(--signal);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -184,4 +192,15 @@
 }
 @utility animate-sf-in {
   animation: sf-in 240ms ease-out both;
+}
+
+@utility stage-atmosphere {
+  background:
+    radial-gradient(60% 70% at 70% 40%, oklch(0.8 0.09 220 / 9%), transparent 70%),
+    radial-gradient(40% 60% at 15% 90%, oklch(0.72 0.14 30 / 5%), transparent 70%),
+    var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+@utility shadow-soft {
+  box-shadow: var(--shadow-soft);
 }

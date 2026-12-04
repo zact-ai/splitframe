@@ -33,5 +33,5 @@ use the editor.
 - Halo result.json parsing and all interpretation rules (status, first failure, headline) live in src/lib/halo.ts with tests in src/test/halo.test.ts; components only render. Why: one tested source of truth for evidence semantics.
 - No backend: files are read in the browser and kept in React state only. Why: the brief requires local, account-free use.
 - The bundled fixture lives in src/lib/example-result.json (copied to public/ for download); the synthetic banner is driven solely by `_splitframe.synthetic === true`. Why: the marker must survive re-import.
-- Layout is one "evidence instrument": identity strip, judge task + axis switch, Plot stage, sticky Inspector sharing the row index; table lives in a disclosure. Why: evidence over report headings.
-- Failed points keep their measured rates visible (hatched, "rejected"), never struck out or hidden. Why: rejection is about validity, not missing data.
+- Layout: compact header, central Plot stage (pointer-drag/keyboard scrub, gliding locator), sticky aside with 3-step guided path + Inspector; table in a disclosure. Why: evidence stays central and interactive.
+- Failed points keep their measured rates visible (muted marks with coral ring, "Rejected"), never hidden. Why: rejection is about validity, not missing data.
