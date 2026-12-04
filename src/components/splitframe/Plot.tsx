@@ -64,9 +64,10 @@ type Props = {
   hover: number | null;
   onPick: (i: number) => void;
   onHover: (i: number | null) => void;
+  onLocate?: (loc: { top: number; height: number }) => void;
 };
 
-export function Plot({ result, mode, unit, active, hover, onPick, onHover }: Props) {
+export function Plot({ result, mode, unit, active, hover, onPick, onHover, onLocate }: Props) {
   const [lo, hi] = domain(result, mode);
   const x = (v: number) => ((v - lo) / (hi - lo)) * 100;
   const ticks = niceTicks(lo, hi);
@@ -84,8 +85,11 @@ export function Plot({ result, mode, unit, active, hover, onPick, onHover }: Pro
   // The locator glides to the active row; measured so it tracks any row height.
   useLayoutEffect(() => {
     const el = rows.current[active];
-    if (el) setLoc({ top: el.offsetTop, height: el.offsetHeight });
-  }, [active, mode, result]);
+    if (!el) return;
+    setLoc({ top: el.offsetTop, height: el.offsetHeight });
+    // Report the row position relative to the Plot root so a parent can attach the evidence lens.
+    onLocate?.({ top: el.offsetTop + (el.parentElement?.offsetTop ?? 0), height: el.offsetHeight });
+  }, [active, mode, result, onLocate]);
 
   const rowAt = (y: number) => rows.current.findIndex((el) => {
     if (!el) return false;
@@ -96,7 +100,7 @@ export function Plot({ result, mode, unit, active, hover, onPick, onHover }: Pro
   const cols = "grid grid-cols-[5.25rem_minmax(0,1fr)] sm:grid-cols-[8rem_minmax(0,1fr)_11rem]";
 
   return (
-    <div className="min-w-0">
+    <div className="relative min-w-0">
       <div className={cols}>
         <div />
         <div className="relative mx-4 h-7">
@@ -132,7 +136,7 @@ export function Plot({ result, mode, unit, active, hover, onPick, onHover }: Pro
         }}
         onPointerUp={() => { scrubbing.current = false; }}
         onPointerLeave={() => onHover(null)}
-        className="relative cursor-ns-resize select-none rounded-2xl outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
+        className="relative cursor-ns-resize select-none rounded-2xl outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
         {/* vertical gridlines shared by every row */}
         <div className={`pointer-events-none absolute inset-0 ${cols}`} aria-hidden="true">

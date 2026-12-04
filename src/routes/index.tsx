@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type CSSProperties } from "react";
 import example from "@/lib/example-result.json";
 import { failedChecks, firstFailureIndex, headline, parseResult, pointStatus, rateUnit, type HaloResult } from "@/lib/halo";
 import { Logo } from "@/components/splitframe/marks";
@@ -52,6 +52,7 @@ function Index() {
   const [dragging, setDragging] = useState(false);
   const [announce, setAnnounce] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const [lens, setLens] = useState<{ top: number; height: number }>({ top: 0, height: 0 });
 
   const unit = rateUnit(result);
   const hasMemory = result.points.some((p) => p.basePeak !== null || p.headPeak !== null);
@@ -108,6 +109,9 @@ function Index() {
 
   const modeName = (m: Mode) => (m === "throughput" ? "Throughput" : m === "speedup" ? "Halo speedup" : "Peak memory");
   const cur = step === null ? null : steps[step];
+  // Lens floats beside the active row: lifted a little above it, with the connector meeting the row centre.
+  const lensTop = Math.max(0, lens.top - 72);
+  const lensLink = lens.top + lens.height / 2 - lensTop;
 
   return (
     <div
@@ -165,57 +169,75 @@ function Index() {
           <p role="alert" className="mt-4 rounded-xl bg-accent/10 px-4 py-3 text-sm ring-1 ring-accent/30">{error}</p>
         )}
 
-        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-          <section aria-label="Evidence plot" className="stage-atmosphere min-w-0 self-start rounded-3xl p-3 pt-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-3 sm:px-3">
-              <div role="group" aria-label="Plot axis" className="flex rounded-full bg-background/60 p-1 text-sm ring-1 ring-foreground/10">
+        <section aria-label="Evidence stage" className="relative mt-6">
+          <div className="stage-field pointer-events-none absolute -top-24 bottom-0 left-1/2 w-screen -translate-x-1/2" aria-hidden="true" />
+          <div className="relative">
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+              <div role="group" aria-label="Plot axis" className="flex rounded-full bg-background/40 p-1 text-sm ring-1 ring-foreground/10">
                 {modes.map((m) => (
                   <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setAnnounce(`Axis: ${modeName(m)}. Selection kept.`); }}
-                    className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors sm:text-sm duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-4 ${mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}>
+                    className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-4 sm:text-sm ${mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}>
                     {modeName(m)}
                   </button>
                 ))}
               </div>
-              <p className="hidden text-xs text-muted-foreground md:block">Drag across rows or use ↑ ↓ to scrub</p>
-            </div>
-            <Plot result={result} mode={mode} unit={unit} active={active} hover={hover} onPick={(i) => { pick(i); }} onHover={setHover} />
-          </section>
-
-          <aside className="min-w-0" aria-label="Selected point">
-            <div className="flex flex-col gap-4 lg:sticky lg:top-5">
               {steps.length > 0 && (
-                <nav aria-label="Guided path" className="rounded-2xl bg-surface/70 p-4 ring-1 ring-foreground/[0.06]">
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Guided path · {steps.length} steps</p>
-                  <ol className="mt-2 grid grid-cols-3 gap-1.5">
+                <nav aria-label="Guided path" className="w-full min-w-0 sm:w-auto sm:max-w-xl sm:flex-1">
+                  <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+                    <span className="absolute left-[1.1rem] right-[1.1rem] top-[0.55rem] h-px bg-foreground/15" aria-hidden="true" />
+                    <span className="absolute left-[1.1rem] top-[0.55rem] h-px bg-signal transition-[width] duration-500 motion-reduce:transition-none" aria-hidden="true"
+                      style={{ width: step === null ? 0 : `calc(${(step / Math.max(1, steps.length - 1)) * 100}% - ${(step / Math.max(1, steps.length - 1)) * 2.2}rem)` }} />
                     {steps.map((s, k) => (
-                      <li key={s.title}>
+                      <li key={s.title} className="relative">
                         <button type="button" aria-current={step === k ? "step" : undefined} onClick={() => goStep(k)}
-                          className={`h-full w-full rounded-xl px-2 py-2 text-left text-xs leading-tight transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring ${step === k ? "bg-signal/15 text-foreground ring-1 ring-signal/40" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`}>
-                          <span className="block tabular-nums text-signal">{k + 1}</span>{s.title}
+                          className="group/step flex flex-col items-start gap-1.5 rounded-md pr-2 text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+                          <span className={`ml-3 block size-2.5 rounded-full ring-4 ring-background transition-colors duration-300 motion-reduce:transition-none ${step !== null && k <= step ? "bg-signal" : "bg-foreground/30 group-hover/step:bg-foreground/60"}`} />
+                          <span className={`leading-tight ${step === k ? "text-foreground" : "text-muted-foreground group-hover/step:text-foreground"}`}>
+                            <span className="tabular-nums text-signal">{k + 1}</span> {s.title}
+                          </span>
                         </button>
                       </li>
                     ))}
                   </ol>
-                  {cur ? (
-                    <div key={step} className="mt-3 motion-safe:animate-sf-in">
-                      <p className="text-sm leading-relaxed">{cur.text}</p>
-                      <div className="mt-2 flex gap-3 text-xs">
-                        {step !== null && step < steps.length - 1 ? (
-                          <button type="button" onClick={() => goStep(step + 1)} className="font-semibold text-signal hover:underline focus-visible:outline-2 focus-visible:outline-ring">Next: {steps[step + 1]?.title} →</button>
-                        ) : (
-                          <button type="button" onClick={() => setStep(null)} className="text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">End path</button>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <button type="button" onClick={() => goStep(0)} className="mt-3 text-sm font-semibold text-signal hover:underline focus-visible:outline-2 focus-visible:outline-ring">Would you accept the fastest-looking point? Start →</button>
-                  )}
                 </nav>
               )}
-              {current ? <Inspector p={current} unit={unit} index={active} total={result.points.length} /> : <p className="text-sm text-muted-foreground">This file has no points.</p>}
             </div>
-          </aside>
-        </div>
+            <div className="mt-5 min-h-[3rem] max-w-3xl" aria-live="off">
+              {cur ? (
+                <p key={step} className="text-lg font-light leading-snug motion-safe:animate-sf-in sm:text-xl">
+                  {cur.text}{" "}
+                  {step !== null && step < steps.length - 1 ? (
+                    <button type="button" onClick={() => goStep(step + 1)} className="whitespace-nowrap text-base font-semibold text-signal hover:underline focus-visible:outline-2 focus-visible:outline-ring">Next: {steps[step + 1]?.title} →</button>
+                  ) : (
+                    <button type="button" onClick={() => setStep(null)} className="text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">End path</button>
+                  )}
+                </p>
+              ) : steps.length > 0 ? (
+                <p className="text-lg font-light leading-snug sm:text-xl">
+                  Would you accept the fastest-looking point?{" "}
+                  <button type="button" onClick={() => goStep(0)} className="whitespace-nowrap text-base font-semibold text-signal hover:underline focus-visible:outline-2 focus-visible:outline-ring">Walk the evidence →</button>
+                </p>
+              ) : null}
+            </div>
+
+            <div className="mt-4 grid gap-y-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-x-14">
+              <div className="min-w-0">
+                <Plot result={result} mode={mode} unit={unit} active={active} hover={hover} onPick={pick} onHover={setHover} onLocate={setLens} />
+                <p className="mt-2 hidden px-4 text-xs text-muted-foreground/70 md:block">Drag across rows or use ↑ ↓ to scrub</p>
+              </div>
+              <aside aria-label="Selected point" className="relative min-w-0 lg:min-h-[48rem]">
+                <div
+                  className="relative lg:absolute lg:inset-x-0 lg:top-(--lens-top) lg:transition-[top] lg:duration-500 lg:ease-out lg:motion-reduce:transition-none"
+                  style={{ "--lens-top": `${lensTop}px` } as CSSProperties}
+                >
+                  <span className="absolute -left-14 hidden h-px w-14 bg-linear-to-r from-signal/0 to-signal/70 lg:block" style={{ top: lensLink }} aria-hidden="true" />
+                  <span className="absolute -left-[3.6rem] hidden size-2 -translate-y-1/2 rounded-full bg-signal shadow-[0_0_12px_var(--signal)] lg:block" style={{ top: lensLink }} aria-hidden="true" />
+                  {current ? <Inspector p={current} unit={unit} index={active} total={result.points.length} /> : <p className="text-sm text-muted-foreground">This file has no points.</p>}
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
         <p className="sr-only" aria-live="polite">{announce}</p>
 
         <details className="group mt-10 rounded-2xl bg-surface/60 px-4 ring-1 ring-foreground/[0.06] sm:px-6">
