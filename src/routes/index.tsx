@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { clearSaved, loadSaved, save, type HistoryEntry } from "@/lib/history";
 import example from "@/lib/example-result.json";
-import { failedChecks, firstFailureIndex, headline, parseResult, verdictSentence, pointStatus, rateUnit, type HaloResult } from "@/lib/halo";
+import { failedChecks, firstFailureIndex, headline, parseResult, verdictSentence, rateUnit, type HaloResult } from "@/lib/halo";
 import { Logo } from "@/components/splitframe/marks";
-import { Plot, type Mode } from "@/components/splitframe/Plot";
-import { Inspector, summary } from "@/components/splitframe/Inspector";
+import type { Mode } from "@/components/splitframe/Plot";
+import { summary } from "@/components/splitframe/Inspector";
+import { Sweep } from "@/components/splitframe/Sweep";
+import { Evidence } from "@/components/splitframe/Evidence";
 import { DataTable } from "@/components/splitframe/Table";
-import { Home } from "@/components/splitframe/Home";
 import { Compare } from "@/components/splitframe/Compare";
 import { useSplitframeTools } from "@/hooks/use-splitframe-tools";
 
@@ -50,49 +51,18 @@ function Index() {
   const [fileName, setFileName] = useState("example-result.json");
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState(() => Math.max(0, firstFailureIndex(initial)));
-  const [hover, setHover] = useState<number | null>(null);
   const [mode, setMode] = useState<Mode>("throughput");
-  const [view, setView] = useState<"chart" | "table" | "compare">("chart");
+  const [view, setView] = useState<"sweep" | "table" | "compare">("sweep");
   const [compareId, setCompareId] = useState<number | null>(null);
+  const [openCheck, setOpenCheck] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  // Results opened in this tab only (newest first); nothing is stored beyond the tab.
   const exampleEntry = (): HistoryEntry => ({ id: 0, name: "example-result.json", result: initial, at: new Date(), text: null });
   const [history, setHistory] = useState<HistoryEntry[]>(() => [exampleEntry()]);
-  const loaded = useRef(false);
-  useEffect(() => {
-    const saved = loadSaved();
-    loaded.current = true;
-    // Shareable link: ?run=example&point=4096x1&mode=throughput&view=chart opens straight on that point.
-    const q = new URLSearchParams(window.location.search);
-    const m = q.get("mode"), v = q.get("view"), k = q.get("point");
-    if (m === "throughput" || m === "speedup" || m === "memory") setMode(m);
-    if (v === "chart" || v === "table" || v === "compare") setView(v);
-    if (q.get("run") === "example") {
-      setHome(false);
-      const i = initial.points.findIndex((p) => p.key === k);
-      if (i >= 0) setActive(i);
-    }
-    if (saved.length) setHistory((h) => [...saved, ...h.filter((e) => !saved.some((s) => s.name === e.name))]);
-  }, []);
-  useEffect(() => { if (loaded.current) save(history); }, [history]);
-  useEffect(() => {
-    if (home) { window.history.replaceState(null, "", window.location.pathname + window.location.hash); return; }
-    const q = new URLSearchParams();
-    if (result.synthetic) q.set("run", "example");
-    if (current) q.set("point", current.key);
-    q.set("mode", mode); q.set("view", view);
-    window.history.replaceState(null, "", `${window.location.pathname}?${q.toString()}${window.location.hash}`);
-  });
-  const share = async () => {
-    try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 2200); } catch { setCopied(false); }
-  };
   const [recentOpen, setRecentOpen] = useState(false);
-  const [home, setHome] = useState(true);
-  const [step, setStep] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [announce, setAnnounce] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const [lens, setLens] = useState<{ top: number; height: number }>({ top: 0, height: 0 });
+  const loaded = useRef(false);
 
   const unit = rateUnit(result);
   const hasMemory = result.points.some((p) => p.basePeak !== null || p.headPeak !== null);
@@ -100,47 +70,53 @@ function Index() {
   const current = result.points[Math.min(active, result.points.length - 1)];
   const modes = ["throughput", "speedup", ...(hasMemory ? ["memory"] as const : [])] as Mode[];
 
-  // Guided path uses Halo's recorded speedup and statuses only; nothing is recomputed from medians.
-  const fastest = result.points.reduce((best, p, i) => (p.speedup !== null && (best < 0 || p.speedup > (result.points[best]?.speedup ?? 0)) ? i : best), -1);
-  const capacity = result.points.findIndex((p) => pointStatus(p) === "head-only");
-  const fastP = result.points[fastest];
-  const fastFails = fastP ? failedChecks(fastP) : [];
-  const capP = result.points[capacity];
-  const steps = [
-    fastP && { title: "The apparent gain", target: fastest, mode: "speedup" as Mode,
-      text: `${fastP.point} carries Halo's highest recorded speedup, ${fastP.speedup?.toFixed(2)}×. On the plot alone it looks like the win.` },
-    fastP && { title: "The failed check", target: fastest, mode: "throughput" as Mode,
-      text: fastFails.length > 0
-        ? `Halo rejected it: ${fastFails.map((c) => c.name).join(", ")} failed. Training no longer matched the baseline, so this speed cannot count.`
-        : "Its checks pass, so this speedup stands." },
-    capP && { title: "The capacity edge", target: capacity, mode: "throughput" as Mode,
-      text: `${capP.point} fits only on the patch. There is no baseline speed, so no speedup applies — this is a capacity result.` },
-  ].filter((s): s is { title: string; target: number; mode: Mode; text: string } => Boolean(s));
+  useEffect(() => {
+    const saved = loadSaved();
+    loaded.current = true;
+    // Shareable link: ?run=example&point=4096x1&view=sweep opens straight on that point.
+    const q = new URLSearchParams(window.location.search);
+    const v = q.get("view"), k = q.get("point"), m = q.get("mode");
+    if (m === "throughput" || m === "speedup" || m === "memory") setMode(m);
+    if (v === "sweep" || v === "table" || v === "compare") setView(v);
+    if (q.get("run") === "example") {
+      const i = initial.points.findIndex((p) => p.key === k);
+      if (i >= 0) setActive(i);
+    }
+    if (saved.length) setHistory((h) => [...saved, ...h.filter((e) => !saved.some((s) => s.name === e.name))]);
+  }, []);
+  useEffect(() => { if (loaded.current) save(history); }, [history]);
+  useEffect(() => {
+    const q = new URLSearchParams();
+    if (result.synthetic) q.set("run", "example");
+    if (current) q.set("point", current.key);
+    q.set("view", view);
+    window.history.replaceState(null, "", `${window.location.pathname}?${q.toString()}${window.location.hash}`);
+  });
+  const share = async () => {
+    try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 2200); } catch { setCopied(false); }
+  };
 
   const pick = useCallback((i: number, r: HaloResult = result) => {
     setActive(i);
+    setOpenCheck(null);
     const p = r.points[i];
     if (p) setAnnounce(`Selected ${String(i + 1)} of ${String(r.points.length)}. ${summary(p, rateUnit(r))}`);
   }, [result]);
 
-  const goStep = (k: number) => {
-    const s = steps[k];
-    if (!s) return;
-    setStep(k);
-    setView("chart");
-    setMode(s.mode);
-    pick(s.target);
+  const showFailure = (i: number) => {
+    const p = result.points[i];
+    pick(i);
+    setView("sweep");
+    const c = p ? failedChecks(p)[0] : undefined;
+    if (c) setOpenCheck(c.name);
   };
 
   const accept = (r: HaloResult, name: string, record = true, text: string | null = null) => {
     if (record) setHistory((h) => [{ id: Date.now(), name, result: r, at: new Date(), text }, ...h.filter((e) => e.name !== name)].slice(0, 12));
     setRecentOpen(false);
-    setHome(false);
     setResult(r);
     setFileName(name);
     setError(null);
-    setHover(null);
-    setStep(null);
     if (mode === "memory" && !r.points.some((p) => p.basePeak !== null || p.headPeak !== null)) setMode("throughput");
     pick(Math.max(0, firstFailureIndex(r)), r);
   };
@@ -152,13 +128,8 @@ function Index() {
     else setError(`${file.name} could not be opened: ${parsed.error} The previous result is still shown.`);
   };
 
-  useSplitframeTools({ result, fileName, active, modes, synthetic: result.synthetic, pick: (i) => pick(i), changeMode: (m) => { setStep(null); setMode(m); } });
-
-  const modeName = (m: Mode) => (m === "throughput" ? "Throughput" : m === "speedup" ? "Halo speedup" : "Peak memory");
-  const cur = step === null ? null : steps[step];
-  // Lens floats beside the active row: lifted a little above it, with the connector meeting the row centre.
-  const lensTop = Math.max(0, lens.top - 72);
-  const lensLink = lens.top + lens.height / 2 - lensTop;
+  useSplitframeTools({ result, fileName, active, modes, synthetic: result.synthetic, pick: (i) => pick(i), changeMode: (m) => { setView("sweep"); setMode(m); } });
+  const ff = firstFailureIndex(result);
 
   return (
     <div
@@ -180,12 +151,12 @@ function Index() {
       <header className="sticky top-0 z-40 border-b border-foreground/[0.08] bg-background/70 backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto grid h-14 max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <button type="button" onClick={() => { setHome(true); setRecentOpen(false); }} aria-label="Splitframe home" className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
+            <button type="button" onClick={() => { setRecentOpen(false); window.scrollTo({ top: 0 }); }} aria-label="Splitframe, back to top" className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
               <Logo className="size-6 shrink-0" />
               <span className="text-[15px] font-semibold tracking-tight">Splitframe</span>
             </button>
           </div>
-          <nav aria-label="Sections" className={`${home ? "invisible" : ""} hidden items-center gap-1 text-[13px] text-muted-foreground md:flex`}>
+          <nav aria-label="Sections" className={`hidden items-center gap-1 text-[13px] text-muted-foreground md:flex`}>
             {([["Evidence", "#evidence"], ["How Halo measures", "#method"], ["Provenance", "#provenance"]] as const).map(([t, h]) => (
               <a key={h} href={h} className="rounded-full px-3 py-1.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">{t}</a>
             ))}
@@ -231,123 +202,58 @@ function Index() {
           </div>
         </div>
       </header>
-      {home ? (
-        <Home history={history} error={error} onOpen={() => inputRef.current?.click()} onExample={() => accept(loadExample(), "example-result.json")} onRecent={(e) => accept(e.result, e.name, false)} />
-      ) : (<>
-      <div className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-8 sm:pt-14">
-        <p className="text-[13px] font-medium text-muted-foreground">{result.row}</p>
-        <h1 className="mt-1 text-balance font-serif text-[2.25rem] font-semibold leading-[1.05] tracking-[-0.025em] sm:text-[3.5rem]">{result.modelId ?? "Model unavailable"}</h1>
-        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
-          {result.synthetic && (
-            <span data-testid="synthetic-label" title={result.syntheticDescription ?? undefined} className="inline-flex items-center gap-2 rounded-full segmented px-3 py-1 font-medium text-foreground/85">
-              <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
-              {result.syntheticLabel ?? "Synthetic data"} — synthetic UI data
-            </span>
-          )}
-          <span className={`font-semibold ${head.tone === "fail" ? "text-accent" : "text-signal"}`}>{head.tone === "fail" ? "Row failed" : head.text}</span>
-          {result.pointsComplete === false && <span className="text-muted-foreground">Partial sweep · {result.pointsMissing.length} points missing</span>}
-          <span className="text-muted-foreground">Reported gain {result.verdict.gain === null ? "unavailable" : `${result.verdict.gain.toFixed(2)}×`}{!result.verdict.pass && " · void while the row fails"}</span>
-          <button type="button" onClick={() => void share()} className="rounded-full segmented px-3 py-1 font-medium text-signal transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
-            {copied ? "Link copied" : "Copy link to this point"}
-          </button>
-          <span className="min-w-0 break-all text-muted-foreground/80">{result.baseCommit ?? "?"} → {result.headCommit ?? "?"} · {fileName}</span>
+
+      {result.synthetic && (
+        <div data-testid="synthetic-label" role="note" className="border-b border-signal/20 bg-signal/[0.08]">
+          <p className="mx-auto flex max-w-[1400px] items-center gap-2 px-4 py-2 text-[13px] sm:px-8">
+            <span className="size-1.5 shrink-0 rounded-full bg-signal" aria-hidden="true" />
+            <span><b className="font-semibold">Illustrative example</b> — fabricated UI test data; no hardware ran this experiment.</span>
+          </p>
         </div>
-        <p data-testid="verdict-sentence" className={`mt-5 max-w-3xl border-l-2 pl-4 text-[15px] leading-relaxed ${head.tone === "fail" ? "border-accent" : "border-signal"}`}>
-          {verdictSentence(result)}
-          {!result.synthetic && <span className="mt-1 block text-xs text-muted-foreground">Links to your own files open the intro; the recipient opens the same file to see it.</span>}
-        </p>
-      </div>
+      )}
 
       <main className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-8">
-        {error && (
-          <p role="alert" className="mt-4 rounded-xl bg-accent/10 px-4 py-3 text-sm ring-1 ring-accent/30">{error}</p>
-        )}
+        {error && <p role="alert" className="mt-4 rounded-xl bg-accent/10 px-4 py-3 text-sm ring-1 ring-accent/30">{error}</p>}
 
-        <section id="evidence" aria-label="Evidence stage" className="relative mt-10 scroll-mt-20">
-          <div className="stage-field pointer-events-none absolute -top-24 bottom-0 left-1/2 w-screen -translate-x-1/2" aria-hidden="true" />
-          <div className="relative">
-            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="View" className="segmented flex rounded-[10px] p-0.5">
-                {(["chart", "table", "compare"] as const).map((v) => (
-                  <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); if (v === "table") setLens({ top: 0, height: 0 }); setAnnounce(`${v} view. Selection kept.`); }}
-                    className={`whitespace-nowrap rounded-[8px] px-3 py-1 text-[13px] font-medium transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-4 ${view === v ? "bg-foreground/[0.18] text-foreground shadow-[0_1px_3px_oklch(0_0_0/25%)]" : "text-muted-foreground hover:text-foreground"}`}>
-                    {v === "chart" ? "Chart" : v === "table" ? "Table" : "Compare"}
-                  </button>
-                ))}
-              </div>
-              <div role="group" aria-label="Plot axis" className={`segmented rounded-[10px] p-0.5 ${view === "chart" ? "flex" : "hidden"}`}>
-                {modes.map((m) => (
-                  <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setAnnounce(`Axis: ${modeName(m)}. Selection kept.`); }}
-                    className={`whitespace-nowrap rounded-[8px] px-3 py-1 text-[13px] font-medium transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-5 ${mode === m ? "bg-foreground/[0.18] text-foreground shadow-[0_1px_3px_oklch(0_0_0/25%)]" : "text-muted-foreground hover:text-foreground"}`}>
-                    {modeName(m)}
-                  </button>
-                ))}
-              </div>
-              </div>
-              {steps.length > 0 && (
-                <nav aria-label="Guided path" className="w-full min-w-0 sm:w-auto sm:max-w-xl sm:flex-1">
-                  <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
-                    <span className="absolute left-[1.1rem] right-[1.1rem] top-[0.55rem] h-px bg-foreground/15" aria-hidden="true" />
-                    <span className="absolute left-[1.1rem] top-[0.55rem] h-px bg-signal transition-[width] duration-500 motion-reduce:transition-none" aria-hidden="true"
-                      style={{ width: step === null ? 0 : `calc(${(step / Math.max(1, steps.length - 1)) * 100}% - ${(step / Math.max(1, steps.length - 1)) * 2.2}rem)` }} />
-                    {steps.map((s, k) => (
-                      <li key={s.title} className="relative">
-                        <button type="button" aria-current={step === k ? "step" : undefined} onClick={() => goStep(k)}
-                          className="group/step flex flex-col items-start gap-1.5 rounded-md pr-2 text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                          <span className={`ml-3 block size-2.5 rounded-full ring-4 ring-background transition-colors duration-300 motion-reduce:transition-none ${step !== null && k <= step ? "bg-signal" : "bg-foreground/30 group-hover/step:bg-foreground/60"}`} />
-                          <span className={`leading-tight ${step === k ? "text-foreground" : "text-muted-foreground group-hover/step:text-foreground"}`}>
-                            <span className="tabular-nums text-signal">{k + 1}</span> {s.title}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                </nav>
-              )}
-            </div>
-            <div className="mt-5 min-h-[3rem] max-w-3xl" aria-live="off">
-              {cur ? (
-                <p key={step} className="text-xl font-medium leading-snug tracking-tight text-foreground/90 motion-safe:animate-sf-in sm:text-2xl">
-                  {cur.text}{" "}
-                  {step !== null && step < steps.length - 1 ? (
-                    <button type="button" onClick={() => goStep(step + 1)} className="whitespace-nowrap text-base font-semibold text-signal hover:underline focus-visible:outline-2 focus-visible:outline-ring">Next: {steps[step + 1]?.title} →</button>
-                  ) : (
-                    <button type="button" onClick={() => setStep(null)} className="text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">End path</button>
-                  )}
-                </p>
-              ) : steps.length > 0 ? (
-                <p className="text-xl font-medium leading-snug tracking-tight text-foreground/90 sm:text-2xl">
-                  Would you accept the fastest-looking point?{" "}
-                  <button type="button" onClick={() => goStep(0)} className="whitespace-nowrap text-base font-semibold text-signal hover:underline focus-visible:outline-2 focus-visible:outline-ring">Walk the evidence →</button>
-                </p>
-              ) : null}
-            </div>
-
-            <div className="mt-4 grid gap-y-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-x-14">
-              <div className="min-w-0">
-                {view === "chart" ? (<>
-                <Plot result={result} mode={mode} unit={unit} active={active} hover={hover} onPick={pick} onHover={setHover} onLocate={setLens} />
-                <p className="mt-2 hidden px-4 text-xs text-muted-foreground/70 md:block">Drag across rows or use ↑ ↓ to scrub</p>
-                </>) : view === "table" ? <DataTable result={result} unit={unit} active={active} onPick={pick} />
-                  : <Compare a={result} aName={fileName} others={history.filter((e) => e.name !== fileName)} bId={compareId} onPickB={setCompareId} activeKey={current?.key}
-                      onPick={(k) => { const i = result.points.findIndex((p) => p.key === k); if (i >= 0) pick(i); }} />}
-              </div>
-              <aside aria-label="Selected point" className={`relative min-w-0 ${view === "chart" ? "lg:min-h-[48rem]" : ""}`}>
-                <div
-                  className="relative lg:absolute lg:inset-x-0 lg:top-(--lens-top) lg:transition-[top] lg:duration-500 lg:ease-(--ease-apple) lg:motion-reduce:transition-none"
-                  style={{ "--lens-top": `${lensTop}px` } as CSSProperties}
-                >
-                  <span className={`absolute -left-14 hidden h-px ${view === "chart" ? "lg:block" : ""} w-14 bg-linear-to-r from-signal/0 to-signal/70`} style={{ top: lensLink }} aria-hidden="true" />
-                  <span className={`absolute -left-[3.6rem] hidden size-2 ${view === "chart" ? "lg:block" : ""} -translate-y-1/2 rounded-full bg-signal ring-4 ring-signal/20`} style={{ top: lensLink }} aria-hidden="true" />
-                  {current ? <Inspector p={current} unit={unit} index={active} total={result.points.length} /> : <p className="text-sm text-muted-foreground">This file has no points.</p>}
-                </div>
-              </aside>
-            </div>
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] items-end gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0">
+            <p className="truncate text-[13px] text-muted-foreground"><span className="font-medium text-foreground/80">{result.row}</span> · {result.modelId ?? "model unavailable"} · {result.baseCommit ?? "?"} → {result.headCommit ?? "?"} · {fileName}</p>
+            <p className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span data-testid="row-verdict" className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${head.tone === "fail" ? "bg-accent/15 text-accent" : "bg-signal/15 text-signal"}`}>{head.text}</span>
+              {result.pointsComplete === false && <span className="text-[13px] text-muted-foreground">{result.pointsMissing.length} sweep points missing</span>}
+              <span className="text-[13px] text-muted-foreground">Reported row gain {result.verdict.gain === null ? "unavailable" : <span className={!result.verdict.pass ? "line-through" : ""}>{result.verdict.gain.toFixed(2)}×</span>}{!result.verdict.pass && " · void while the row fails"}</span>
+            </p>
           </div>
-        </section>
-        <p className="sr-only" aria-live="polite">{announce}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {ff >= 0 && <button type="button" onClick={() => showFailure(ff)} className="rounded-full bg-accent/10 px-3 py-1.5 text-[13px] font-medium text-accent ring-1 ring-accent/25 hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-ring">Inspect first failure</button>}
+            <div role="group" aria-label="View" className="segmented flex rounded-[10px] p-0.5">
+              {(["sweep", "table", "compare"] as const).map((v) => (
+                <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); setAnnounce(`${v} view. Selection kept.`); }}
+                  className={`whitespace-nowrap rounded-[8px] px-3 py-1 text-[13px] font-medium transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring ${view === v ? "bg-foreground/[0.14] text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  {v === "sweep" ? "Sweep" : v === "table" ? "Table" : "Compare"}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => void share()} className="rounded-full px-3 py-1.5 text-[13px] font-medium text-signal hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">{copied ? "Link copied" : "Copy link"}</button>
+          </div>
+        </div>
 
+        <section id="evidence" aria-label="Evidence" className="mt-4 grid scroll-mt-20 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_25rem]">
+          <div className="surface-layer min-w-0 rounded-[28px] p-4 sm:p-6">
+            {view === "sweep" ? (
+              result.points.length ? <Sweep result={result} active={active} band={mode} onPick={pick} onFailure={showFailure} />
+                : <p className="text-sm text-muted-foreground">This file has no points.</p>
+            ) : view === "table" ? <DataTable result={result} unit={unit} active={active} onPick={pick} />
+              : <Compare a={result} aName={fileName} others={history.filter((e) => e.name !== fileName)} bId={compareId} onPickB={setCompareId} activeKey={current?.key}
+                  onPick={(k) => { const i = result.points.findIndex((p) => p.key === k); if (i >= 0) pick(i); }} />}
+          </div>
+          <aside aria-label="Selected point" className="min-w-0">
+            {current ? <div key={current.key} className="motion-safe:animate-sf-in"><Evidence result={result} p={current} unit={unit} openCheck={openCheck} setOpenCheck={setOpenCheck} /></div>
+              : <p className="text-sm text-muted-foreground">This file has no points.</p>}
+          </aside>
+        </section>
+        <p data-testid="verdict-sentence" className="mt-5 max-w-3xl text-[15px] leading-relaxed text-foreground/85">{verdictSentence(result)}</p>
+        <p className="sr-only" aria-live="polite">{announce}</p>
 
         <section className="mt-8 grid gap-10 px-1 pt-6 md:grid-cols-2">
           <div id="method" className="scroll-mt-20">
@@ -388,7 +294,6 @@ function Index() {
           </div>
         </section>
       </main>
-      </>)}
     </div>
   );
 }

@@ -51,3 +51,18 @@ describe("verdict sentence and compare", () => {
     expect(rows.at(-1)!.a).toBeNull();
   });
 });
+
+import { pointLabel, pointVerdict } from "@/lib/halo";
+describe("point verdicts", () => {
+  const at = (k: string) => r.points.find((p) => p.key === k)!;
+  it("4K looks 1.27× but is rejected for loss_mean", () => {
+    expect(pointVerdict(at("4096x1"))).toMatch(/Looks 1\.27× as fast, but loss_mean failed/);
+  });
+  it("16K fits on patch only and claims no speedup", () => {
+    const v = pointVerdict(at("16384x1"));
+    expect(v).toMatch(/Fits on patch only/);
+    expect(v).not.toMatch(/\d\.\d\d×/);
+  });
+  it("1K keeps Halo's within-noise semantics", () => expect(pointVerdict(at("1024x1"))).toMatch(/1\.00×.*within timing noise/));
+  it("labels points by sequence length", () => expect(r.points.map(pointLabel)).toEqual(["1K", "2K", "4K", "8K", "16K", "32K"]));
+});

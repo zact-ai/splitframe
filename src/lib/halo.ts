@@ -234,3 +234,36 @@ export function compareRuns(a: HaloResult, b: HaloResult): CompareRow[] {
   for (const q of b.points) if (!rows.some((x) => x.key === q.key)) rows.push({ key: q.key, point: q.point, a: null, b: q });
   return rows;
 }
+
+/** Short scrubber label from the point key, e.g. "4096x1" → "4K" (batch shown when not 1). */
+export function pointLabel(p: Point): string {
+  const m = /^(\d+)x(\w+)/.exec(p.key);
+  if (!m) return p.point;
+  const seq = Number(m[1]);
+  const s = seq >= 1024 && seq % 1024 === 0 ? `${seq / 1024}K` : String(seq);
+  return m[2] === "1" ? s : `${s}·b${m[2]}`;
+}
+
+/** One plain-English verdict for a single point, from Halo's recorded status and speedup only. */
+export function pointVerdict(p: Point): string {
+  const s = pointStatus(p);
+  const x = p.speedup === null ? null : `${p.speedup.toFixed(2)}×`;
+  switch (s) {
+    case "check-failed":
+      return `${x ? `Looks ${x} as fast, but ` : ""}${failedChecks(p).map((c) => c.name).join(", ")} failed, so Halo rejects this point and its speed cannot support a gain.`;
+    case "head-only":
+      return "Fits on patch only. The baseline did not fit, so there is no baseline rate and no speedup — this is a capacity result.";
+    case "base-only":
+      return "The patch no longer fits where the baseline did — a capacity regression with no speedup.";
+    case "no-fit":
+      return "Neither side fit, so nothing was measured here.";
+    case "noise":
+      return `Halo records ${x ?? "no speedup"}: the difference is within timing noise, so this is not a gain.`;
+    case "faster":
+      return `Halo records ${x} with every check passing.`;
+    case "slower":
+      return `Halo records ${x}: slower than the baseline, with checks passing.`;
+    default:
+      return "Halo recorded no speedup for this point.";
+  }
+}
