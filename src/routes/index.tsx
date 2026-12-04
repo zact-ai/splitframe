@@ -49,6 +49,7 @@ function Index() {
   const [active, setActive] = useState(() => Math.max(0, firstFailureIndex(initial)));
   const [hover, setHover] = useState<number | null>(null);
   const [mode, setMode] = useState<Mode>("throughput");
+  const [view, setView] = useState<"chart" | "table">("chart");
   const [step, setStep] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [announce, setAnnounce] = useState("");
@@ -88,6 +89,7 @@ function Index() {
     const s = steps[k];
     if (!s) return;
     setStep(k);
+    setView("chart");
     setMode(s.mode);
     pick(s.target);
   };
@@ -179,13 +181,23 @@ function Index() {
           <div className="stage-field pointer-events-none absolute -top-24 bottom-0 left-1/2 w-screen -translate-x-1/2" aria-hidden="true" />
           <div className="relative">
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-              <div role="group" aria-label="Plot axis" className="segmented flex rounded-[10px] p-0.5 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+              <div role="group" aria-label="View" className="segmented flex rounded-[10px] p-0.5">
+                {(["chart", "table"] as const).map((v) => (
+                  <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); if (v === "table") setLens({ top: 0, height: 0 }); setAnnounce(`${v === "chart" ? "Chart" : "Table"} view. Selection kept.`); }}
+                    className={`whitespace-nowrap rounded-[8px] px-3 py-1 text-[13px] font-medium transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-4 ${view === v ? "bg-foreground/[0.18] text-foreground shadow-[0_1px_3px_oklch(0_0_0/40%),inset_0_0.5px_0_oklch(1_0_0/12%)]" : "text-muted-foreground hover:text-foreground"}`}>
+                    {v === "chart" ? "Chart" : "Table"}
+                  </button>
+                ))}
+              </div>
+              <div role="group" aria-label="Plot axis" className={`segmented rounded-[10px] p-0.5 ${view === "chart" ? "flex" : "hidden"}`}>
                 {modes.map((m) => (
                   <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setAnnounce(`Axis: ${modeName(m)}. Selection kept.`); }}
                     className={`whitespace-nowrap rounded-[8px] px-3 py-1 text-[13px] font-medium transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-5 ${mode === m ? "bg-foreground/[0.18] text-foreground shadow-[0_1px_3px_oklch(0_0_0/40%),inset_0_0.5px_0_oklch(1_0_0/12%)]" : "text-muted-foreground hover:text-foreground"}`}>
                     {modeName(m)}
                   </button>
                 ))}
+              </div>
               </div>
               {steps.length > 0 && (
                 <nav aria-label="Guided path" className="w-full min-w-0 sm:w-auto sm:max-w-xl sm:flex-1">
@@ -228,16 +240,20 @@ function Index() {
 
             <div className="mt-4 grid gap-y-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-x-14">
               <div className="min-w-0">
+                {view === "chart" ? (<>
                 <Plot result={result} mode={mode} unit={unit} active={active} hover={hover} onPick={pick} onHover={setHover} onLocate={setLens} />
                 <p className="mt-2 hidden px-4 text-xs text-muted-foreground/70 md:block">Drag across rows or use ↑ ↓ to scrub</p>
+                </>) : (
+                  <DataTable result={result} unit={unit} active={active} onPick={pick} />
+                )}
               </div>
-              <aside aria-label="Selected point" className="relative min-w-0 lg:min-h-[48rem]">
+              <aside aria-label="Selected point" className={`relative min-w-0 ${view === "chart" ? "lg:min-h-[48rem]" : ""}`}>
                 <div
                   className="relative lg:absolute lg:inset-x-0 lg:top-(--lens-top) lg:transition-[top] lg:duration-500 lg:ease-(--ease-apple) lg:motion-reduce:transition-none"
                   style={{ "--lens-top": `${lensTop}px` } as CSSProperties}
                 >
-                  <span className="absolute -left-14 hidden h-px w-14 bg-linear-to-r from-signal/0 to-signal/70 lg:block" style={{ top: lensLink }} aria-hidden="true" />
-                  <span className="absolute -left-[3.6rem] hidden size-2 -translate-y-1/2 rounded-full bg-signal ring-4 ring-signal/20 lg:block" style={{ top: lensLink }} aria-hidden="true" />
+                  <span className={`absolute -left-14 hidden h-px ${view === "chart" ? "lg:block" : ""} w-14 bg-linear-to-r from-signal/0 to-signal/70`} style={{ top: lensLink }} aria-hidden="true" />
+                  <span className={`absolute -left-[3.6rem] hidden size-2 ${view === "chart" ? "lg:block" : ""} -translate-y-1/2 rounded-full bg-signal ring-4 ring-signal/20`} style={{ top: lensLink }} aria-hidden="true" />
                   {current ? <Inspector p={current} unit={unit} index={active} total={result.points.length} /> : <p className="text-sm text-muted-foreground">This file has no points.</p>}
                 </div>
               </aside>
@@ -246,12 +262,6 @@ function Index() {
         </section>
         <p className="sr-only" aria-live="polite">{announce}</p>
 
-        <details className="group mt-12 rounded-2xl bg-surface px-4 shadow-[0_0_0_0.5px_oklch(1_0_0/8%)] sm:px-6">
-          <summary className="cursor-pointer list-none py-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            <span className="mr-2 inline-block text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>Numeric table
-          </summary>
-          <div className="pb-4"><DataTable result={result} unit={unit} active={active} onPick={pick} /></div>
-        </details>
 
         <section className="mt-8 grid gap-10 px-1 pt-6 md:grid-cols-2">
           <div>
