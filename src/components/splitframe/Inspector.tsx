@@ -39,7 +39,7 @@ export function Inspector({ p, unit, index, total }: { p: Point; unit: string; i
   const fails = failedChecks(p);
   const peakDelta = p.basePeak !== null && p.headPeak !== null ? p.headPeak - p.basePeak : null;
   return (
-    <section aria-labelledby="inspector-title" className="rounded-t-3xl rounded-b-2xl bg-surface-2/75 p-5 shadow-soft ring-1 ring-signal/15 backdrop-blur-md lg:rounded-2xl lg:p-6">
+    <section aria-labelledby="inspector-title" className="material rounded-t-[28px] rounded-b-[22px] p-5 lg:rounded-[22px] lg:p-6">
       <div key={p.key} className="motion-safe:animate-sf-in">
         <p className="flex items-baseline gap-2 tabular-nums text-[11px] text-muted-foreground">
           <span className="rounded-full bg-signal/15 px-2 py-0.5 text-signal">{String(index + 1).padStart(2, "0")}</span>

@@ -133,29 +133,32 @@ function Index() {
           <p className="text-2xl font-light">Drop a Halo result.json</p>
         </div>
       )}
-      <header className="mx-auto max-w-[1400px] px-4 pt-5 sm:px-8">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <header className="sticky top-0 z-40 border-b border-foreground/[0.08] bg-background/70 backdrop-blur-xl backdrop-saturate-150">
+        <div className="mx-auto grid h-14 max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <Logo className="size-7 shrink-0" />
+            <Logo className="size-6 shrink-0" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold tracking-[0.2em] uppercase">Splitframe</p>
-              <p className="truncate text-xs text-muted-foreground">{result.modelId ?? "model unavailable"} · {result.row}</p>
+              <p className="text-[15px] font-semibold tracking-tight">Splitframe</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => accept(loadExample(), "example-result.json")} aria-label="Restore example" className="rounded-full px-3 py-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+            <button type="button" onClick={() => accept(loadExample(), "example-result.json")} aria-label="Restore example" className="rounded-full px-3 py-1.5 text-[13px] text-signal transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
               <span className="sm:hidden">Example</span><span className="hidden sm:inline">Restore example</span>
             </button>
-            <button type="button" onClick={() => inputRef.current?.click()} className="rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background shadow-[0_8px_30px_-8px_color-mix(in_oklab,var(--signal)_60%,transparent)] transition-transform hover:-translate-y-px motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <button type="button" onClick={() => inputRef.current?.click()} className="rounded-full bg-signal px-4 py-1.5 text-[13px] font-medium text-foreground transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               Open result
             </button>
             <input ref={inputRef} type="file" accept=".json,application/json" className="sr-only" aria-label="Open result file" tabIndex={-1}
               onChange={(e) => { const f = e.target.files?.[0]; if (f) void readFile(f); e.target.value = ""; }} />
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+      </header>
+      <div className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-8 sm:pt-14">
+        <p className="text-[13px] font-medium text-muted-foreground">{result.row}</p>
+        <h1 className="mt-1 text-balance font-serif text-[2.25rem] font-semibold leading-[1.05] tracking-[-0.025em] sm:text-[3.5rem]">{result.modelId ?? "Model unavailable"}</h1>
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
           {result.synthetic && (
-            <span data-testid="synthetic-label" title={result.syntheticDescription ?? undefined} className="inline-flex items-center gap-2 rounded-full bg-foreground/[0.06] px-3 py-1 text-muted-foreground ring-1 ring-foreground/10">
+            <span data-testid="synthetic-label" title={result.syntheticDescription ?? undefined} className="inline-flex items-center gap-2 rounded-full segmented px-3 py-1 font-medium text-foreground/85">
               <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
               {result.syntheticLabel ?? "Synthetic data"} — synthetic UI data
             </span>
@@ -165,21 +168,21 @@ function Index() {
           <span className="text-muted-foreground">Reported gain {result.verdict.gain === null ? "unavailable" : `${result.verdict.gain.toFixed(2)}×`}{!result.verdict.pass && " · void while the row fails"}</span>
           <span className="min-w-0 break-all text-muted-foreground/80">{result.baseCommit ?? "?"} → {result.headCommit ?? "?"} · {fileName}</span>
         </div>
-      </header>
+      </div>
 
       <main className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-8">
         {error && (
           <p role="alert" className="mt-4 rounded-xl bg-accent/10 px-4 py-3 text-sm ring-1 ring-accent/30">{error}</p>
         )}
 
-        <section aria-label="Evidence stage" className="relative mt-6">
+        <section aria-label="Evidence stage" className="relative mt-10">
           <div className="stage-field pointer-events-none absolute -top-24 bottom-0 left-1/2 w-screen -translate-x-1/2" aria-hidden="true" />
           <div className="relative">
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-              <div role="group" aria-label="Plot axis" className="flex rounded-full bg-background/40 p-1 text-sm ring-1 ring-foreground/10">
+              <div role="group" aria-label="Plot axis" className="segmented flex rounded-[10px] p-0.5 text-sm">
                 {modes.map((m) => (
                   <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setAnnounce(`Axis: ${modeName(m)}. Selection kept.`); }}
-                    className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-4 sm:text-sm ${mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}>
+                    className={`whitespace-nowrap rounded-[8px] px-3 py-1 text-[13px] font-medium transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-5 ${mode === m ? "bg-foreground/[0.18] text-foreground shadow-[0_1px_3px_oklch(0_0_0/40%),inset_0_0.5px_0_oklch(1_0_0/12%)]" : "text-muted-foreground hover:text-foreground"}`}>
                     {modeName(m)}
                   </button>
                 ))}
@@ -207,7 +210,7 @@ function Index() {
             </div>
             <div className="mt-5 min-h-[3rem] max-w-3xl" aria-live="off">
               {cur ? (
-                <p key={step} className="text-lg font-light leading-snug motion-safe:animate-sf-in sm:text-xl">
+                <p key={step} className="text-xl font-medium leading-snug tracking-tight text-foreground/90 motion-safe:animate-sf-in sm:text-2xl">
                   {cur.text}{" "}
                   {step !== null && step < steps.length - 1 ? (
                     <button type="button" onClick={() => goStep(step + 1)} className="whitespace-nowrap text-base font-semibold text-signal hover:underline focus-visible:outline-2 focus-visible:outline-ring">Next: {steps[step + 1]?.title} →</button>
@@ -216,7 +219,7 @@ function Index() {
                   )}
                 </p>
               ) : steps.length > 0 ? (
-                <p className="text-lg font-light leading-snug sm:text-xl">
+                <p className="text-xl font-medium leading-snug tracking-tight text-foreground/90 sm:text-2xl">
                   Would you accept the fastest-looking point?{" "}
                   <button type="button" onClick={() => goStep(0)} className="whitespace-nowrap text-base font-semibold text-signal hover:underline focus-visible:outline-2 focus-visible:outline-ring">Walk the evidence →</button>
                 </p>
@@ -230,11 +233,11 @@ function Index() {
               </div>
               <aside aria-label="Selected point" className="relative min-w-0 lg:min-h-[48rem]">
                 <div
-                  className="relative lg:absolute lg:inset-x-0 lg:top-(--lens-top) lg:transition-[top] lg:duration-500 lg:ease-out lg:motion-reduce:transition-none"
+                  className="relative lg:absolute lg:inset-x-0 lg:top-(--lens-top) lg:transition-[top] lg:duration-500 lg:ease-(--ease-apple) lg:motion-reduce:transition-none"
                   style={{ "--lens-top": `${lensTop}px` } as CSSProperties}
                 >
                   <span className="absolute -left-14 hidden h-px w-14 bg-linear-to-r from-signal/0 to-signal/70 lg:block" style={{ top: lensLink }} aria-hidden="true" />
-                  <span className="absolute -left-[3.6rem] hidden size-2 -translate-y-1/2 rounded-full bg-signal shadow-[0_0_12px_var(--signal)] lg:block" style={{ top: lensLink }} aria-hidden="true" />
+                  <span className="absolute -left-[3.6rem] hidden size-2 -translate-y-1/2 rounded-full bg-signal ring-4 ring-signal/20 lg:block" style={{ top: lensLink }} aria-hidden="true" />
                   {current ? <Inspector p={current} unit={unit} index={active} total={result.points.length} /> : <p className="text-sm text-muted-foreground">This file has no points.</p>}
                 </div>
               </aside>
@@ -243,7 +246,7 @@ function Index() {
         </section>
         <p className="sr-only" aria-live="polite">{announce}</p>
 
-        <details className="group mt-10 rounded-2xl bg-surface/60 px-4 ring-1 ring-foreground/[0.06] sm:px-6">
+        <details className="group mt-12 rounded-2xl bg-surface px-4 shadow-[0_0_0_0.5px_oklch(1_0_0/8%)] sm:px-6">
           <summary className="cursor-pointer list-none py-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
             <span className="mr-2 inline-block text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>Numeric table
           </summary>
@@ -252,7 +255,7 @@ function Index() {
 
         <section className="mt-8 grid gap-10 px-1 pt-6 md:grid-cols-2">
           <div>
-            <h2 className="text-xl font-semibold">How Halo measures</h2>
+            <h2 className="font-serif text-2xl font-semibold tracking-tight">How Halo measures</h2>
             <p className="mt-3 max-w-prose text-sm leading-relaxed">
               Halo runs the baseline and patched commits on the same workloads and writes the comparison; Splitframe only reads that evidence file, locally in your browser.
             </p>
@@ -266,7 +269,7 @@ function Index() {
             </ul>
           </div>
           <div>
-            <h2 className="text-xl font-semibold">Provenance</h2>
+            <h2 className="font-serif text-2xl font-semibold tracking-tight">Provenance</h2>
             <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-sm">
               {([
                 ["Baseline commit", result.baseCommit],

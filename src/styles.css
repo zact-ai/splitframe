@@ -64,12 +64,12 @@
   --color-chart-5: var(--chart-5);
   --color-rule: var(--rule);
   --color-grid: var(--grid);
-  --font-serif: "Source Serif 4", Georgia, serif;
-  --font-sans: "Source Sans 3", system-ui, sans-serif;
+  --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
   --color-signal: var(--signal);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
-  --font-mono: "Source Sans 3", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -83,15 +83,17 @@
 :root {
   color-scheme: dark;
   --radius: 0.875rem;
-  --paper: oklch(0.185 0.032 262);
-  --ink: oklch(0.955 0.012 250);
-  --vermilion: oklch(0.72 0.14 30);
-  --signal: oklch(0.8 0.09 220);
-  --surface: oklch(0.225 0.035 262);
-  --surface-2: oklch(0.26 0.038 262);
-  --shadow-soft: 0 30px 80px -30px oklch(0.05 0.03 262 / 80%), 0 1px 0 oklch(1 0 0 / 5%) inset;
-  --rule: oklch(0.9 0.02 250 / 9%);
-  --grid: oklch(0.9 0.02 250 / 5%);
+  /* Graphite system palette: neutral blacks, system blue for selection, system red for failure. */
+  --paper: oklch(0.145 0.003 286);
+  --ink: oklch(0.975 0.002 286);
+  --vermilion: oklch(0.68 0.2 25);
+  --signal: oklch(0.66 0.19 255);
+  --surface: oklch(0.2 0.004 286);
+  --surface-2: oklch(0.25 0.005 286);
+  --shadow-soft: 0 24px 60px -20px oklch(0 0 0 / 70%), 0 0 0 0.5px oklch(1 0 0 / 10%), 0 1px 0 oklch(1 0 0 / 7%) inset;
+  --rule: oklch(1 0 0 / 9%);
+  --grid: oklch(1 0 0 / 4.5%);
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   --background: var(--paper);
   --foreground: var(--ink);
   --card: var(--surface);
@@ -103,9 +105,9 @@
   --secondary: var(--surface-2);
   --secondary-foreground: var(--ink);
   --muted: var(--surface-2);
-  --muted-foreground: oklch(0.72 0.025 255);
+  --muted-foreground: oklch(0.68 0.006 286);
   --accent: var(--vermilion);
-  --accent-foreground: oklch(0.16 0.03 262);
+  --accent-foreground: oklch(0.99 0 0);
   --destructive: var(--vermilion);
   --destructive-foreground: var(--paper);
   --border: var(--rule);
@@ -174,7 +176,8 @@
 }
 
 @layer base {
-  body { font-family: var(--font-sans); font-feature-settings: "tnum" 1; }
+  body { font-family: var(--font-sans); font-feature-settings: "cv11" 1, "ss01" 1; -webkit-font-smoothing: antialiased; letter-spacing: -0.011em; }
+  ::selection { background: color-mix(in oklab, var(--signal) 40%, transparent); }
 }
 @utility graph-paper {
   background-image:
@@ -191,7 +194,7 @@
   to { opacity: 1; transform: none; }
 }
 @utility animate-sf-in {
-  animation: sf-in 240ms ease-out both;
+  animation: sf-in 420ms var(--ease-apple) both;
 }
 
 @utility stage-atmosphere {
@@ -206,8 +209,18 @@
 }
 @utility stage-field {
   background:
-    radial-gradient(45% 55% at 62% 45%, oklch(0.8 0.09 220 / 10%), transparent 70%),
-    radial-gradient(35% 45% at 18% 80%, oklch(0.72 0.14 30 / 5%), transparent 70%),
-    radial-gradient(70% 60% at 50% 30%, oklch(0.24 0.04 262 / 60%), transparent 80%);
+    radial-gradient(50% 55% at 60% 42%, oklch(0.66 0.19 255 / 7%), transparent 70%),
+    radial-gradient(70% 60% at 50% 30%, oklch(0.22 0.004 286 / 70%), transparent 80%);
   mask-image: linear-gradient(to bottom, transparent, black 12%, black 80%, transparent);
+}
+
+/* Frosted system material for floating chrome. */
+@utility material {
+  background: color-mix(in oklab, var(--surface-2) 62%, transparent);
+  backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--shadow-soft);
+}
+@utility segmented {
+  background: oklch(1 0 0 / 7%);
+  box-shadow: inset 0 0 0 0.5px oklch(1 0 0 / 8%);
 }
