@@ -6,6 +6,7 @@ import { Logo } from "@/components/splitframe/marks";
 import { Plot, type Mode } from "@/components/splitframe/Plot";
 import { Inspector, summary } from "@/components/splitframe/Inspector";
 import { DataTable } from "@/components/splitframe/Table";
+import { useSplitframeTools } from "@/hooks/use-splitframe-tools";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -106,6 +107,8 @@ function Index() {
     if (parsed.ok) accept(parsed.result, file.name);
     else setError(`${file.name} could not be opened: ${parsed.error} The previous result is still shown.`);
   };
+
+  useSplitframeTools({ result, fileName, active, modes, synthetic: result.synthetic, pick: (i) => pick(i), changeMode: (m) => { setStep(null); setMode(m); } });
 
   const modeName = (m: Mode) => (m === "throughput" ? "Throughput" : m === "speedup" ? "Halo speedup" : "Peak memory");
   const cur = step === null ? null : steps[step];

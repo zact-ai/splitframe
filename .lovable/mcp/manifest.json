@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "sdk_version": "3.6.2",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "splitframe",
+      "version": "0.1.0",
+      "title": "Splitframe"
+    },
+    "tools": [
+      {
+        "name": "get_example_result",
+        "title": "Get synthetic example",
+        "description": "Return Splitframe's bundled synthetic Halo benchmark example, interpreted point by point. All values are fabricated.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "analyze_result",
+        "title": "Analyze Halo result",
+        "description": "Interpret the text of a Halo benchmark result.json: verdict headline, first failed point, and per-point rates, speedup and failed checks.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "json": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 2000000,
+              "description": "Full contents of a Halo result.json file."
+            }
+          },
+          "required": [
+            "json"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

@@ -35,3 +35,4 @@ use the editor.
 - The bundled fixture lives in src/lib/example-result.json (copied to public/ for download); the synthetic banner is driven solely by `_splitframe.synthetic === true`. Why: the marker must survive re-import.
 - Layout: compact header, full-bleed ambient stage (no plot card) with axis switch + slim 3-step guided rail and narrative line, Plot, and a floating evidence lens beside the active row (offset reported by Plot via onLocate); inline sheet on mobile; table in a disclosure. Why: one immersive experience, not a widget grid.
 - Failed points keep their measured rates visible (muted marks with coral ring, "Rejected"), never hidden. Why: rejection is about validity, not missing data.
+- MCP: public server in src/lib/mcp/ (tools reuse halo.ts via mcp/describe.ts); browser WebMCP tools in src/hooks/use-splitframe-tools.ts reuse the page's pick/setMode. Why: no accounts or stored data, so only the synthetic example and caller-sent files are exposed.
