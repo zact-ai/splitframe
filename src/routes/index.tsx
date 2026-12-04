@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { clearSaved, loadSaved, save, type HistoryEntry } from "@/lib/history";
 import example from "@/lib/example-result.json";
 import { failedChecks, firstFailureIndex, headline, parseResult, pointStatus, rateUnit, type HaloResult } from "@/lib/halo";
 import { Logo } from "@/components/splitframe/marks";
 import { Plot, type Mode } from "@/components/splitframe/Plot";
 import { Inspector, summary } from "@/components/splitframe/Inspector";
 import { DataTable } from "@/components/splitframe/Table";
+import { Home } from "@/components/splitframe/Home";
 import { useSplitframeTools } from "@/hooks/use-splitframe-tools";
 
 export const Route = createFileRoute("/")({
@@ -51,8 +53,17 @@ function Index() {
   const [mode, setMode] = useState<Mode>("throughput");
   const [view, setView] = useState<"chart" | "table">("chart");
   // Results opened in this tab only (newest first); nothing is stored beyond the tab.
-  const [history, setHistory] = useState<{ id: number; name: string; result: HaloResult; at: Date }[]>(() => [{ id: 0, name: "example-result.json", result: initial, at: new Date() }]);
+  const exampleEntry = (): HistoryEntry => ({ id: 0, name: "example-result.json", result: initial, at: new Date(), text: null });
+  const [history, setHistory] = useState<HistoryEntry[]>(() => [exampleEntry()]);
+  const loaded = useRef(false);
+  useEffect(() => {
+    const saved = loadSaved();
+    loaded.current = true;
+    if (saved.length) setHistory((h) => [...saved, ...h.filter((e) => !saved.some((s) => s.name === e.name))]);
+  }, []);
+  useEffect(() => { if (loaded.current) save(history); }, [history]);
   const [recentOpen, setRecentOpen] = useState(false);
+  const [home, setHome] = useState(true);
   const [step, setStep] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [announce, setAnnounce] = useState("");
@@ -97,9 +108,10 @@ function Index() {
     pick(s.target);
   };
 
-  const accept = (r: HaloResult, name: string, record = true) => {
-    if (record) setHistory((h) => [{ id: Date.now(), name, result: r, at: new Date() }, ...h.filter((e) => e.name !== name)].slice(0, 12));
+  const accept = (r: HaloResult, name: string, record = true, text: string | null = null) => {
+    if (record) setHistory((h) => [{ id: Date.now(), name, result: r, at: new Date(), text }, ...h.filter((e) => e.name !== name)].slice(0, 12));
     setRecentOpen(false);
+    setHome(false);
     setResult(r);
     setFileName(name);
     setError(null);
@@ -110,8 +122,9 @@ function Index() {
   };
 
   const readFile = async (file: File) => {
-    const parsed = parseResult(await file.text());
-    if (parsed.ok) accept(parsed.result, file.name);
+    const text = await file.text();
+    const parsed = parseResult(text);
+    if (parsed.ok) accept(parsed.result, file.name, true, text);
     else setError(`${file.name} could not be opened: ${parsed.error} The previous result is still shown.`);
   };
 
@@ -143,12 +156,12 @@ function Index() {
       <header className="sticky top-0 z-40 border-b border-foreground/[0.08] bg-background/70 backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto grid h-14 max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <Logo className="size-6 shrink-0" />
-            <div className="min-w-0">
-              <p className="text-[15px] font-semibold tracking-tight">Splitframe</p>
-            </div>
+            <button type="button" onClick={() => { setHome(true); setRecentOpen(false); }} aria-label="Splitframe home" className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
+              <Logo className="size-6 shrink-0" />
+              <span className="text-[15px] font-semibold tracking-tight">Splitframe</span>
+            </button>
           </div>
-          <nav aria-label="Sections" className="hidden items-center gap-1 text-[13px] text-muted-foreground md:flex">
+          <nav aria-label="Sections" className={`${home ? "invisible" : ""} hidden items-center gap-1 text-[13px] text-muted-foreground md:flex`}>
             {([["Evidence", "#evidence"], ["How Halo measures", "#method"], ["Provenance", "#provenance"]] as const).map(([t, h]) => (
               <a key={h} href={h} className="rounded-full px-3 py-1.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">{t}</a>
             ))}
@@ -161,7 +174,7 @@ function Index() {
               </button>
               {recentOpen && (
                 <div className="material fixed inset-x-3 top-16 z-50 rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 p-1.5 motion-safe:animate-sf-in" onKeyDown={(e) => { if (e.key === "Escape") setRecentOpen(false); }}>
-                  <p className="px-3 pb-1 pt-2 text-[11px] font-medium text-muted-foreground">Opened in this tab</p>
+                  <p className="px-3 pb-1 pt-2 text-[11px] font-medium text-muted-foreground">Recent results</p>
                   <ul>
                     {history.map((e) => (
                       <li key={e.id}>
@@ -176,7 +189,10 @@ function Index() {
                       </li>
                     ))}
                   </ul>
-                  <p className="px-3 pb-2 pt-1 text-[11px] text-muted-foreground/70">Cleared when you close the tab.</p>
+                  <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-1 text-[11px] text-muted-foreground/70">
+                    <span>Saved in this browser only.</span>
+                    <button type="button" onClick={() => { clearSaved(); setHistory([exampleEntry()]); }} className="rounded-md px-1.5 py-0.5 text-signal hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">Clear history</button>
+                  </div>
                 </div>
               )}
             </div>
@@ -191,6 +207,9 @@ function Index() {
           </div>
         </div>
       </header>
+      {home ? (
+        <Home history={history} error={error} onOpen={() => inputRef.current?.click()} onExample={() => accept(loadExample(), "example-result.json")} onRecent={(e) => accept(e.result, e.name, false)} />
+      ) : (<>
       <div className="mx-auto max-w-[1400px] px-4 pt-10 sm:px-8 sm:pt-14">
         <p className="text-[13px] font-medium text-muted-foreground">{result.row}</p>
         <h1 className="mt-1 text-balance font-serif text-[2.25rem] font-semibold leading-[1.05] tracking-[-0.025em] sm:text-[3.5rem]">{result.modelId ?? "Model unavailable"}</h1>
@@ -338,6 +357,7 @@ function Index() {
           </div>
         </section>
       </main>
+      </>)}
     </div>
   );
 }

@@ -31,8 +31,9 @@ use the editor.
 
 ## Splitframe
 - Halo result.json parsing and all interpretation rules (status, first failure, headline) live in src/lib/halo.ts with tests in src/test/halo.test.ts; components only render. Why: one tested source of truth for evidence semantics.
-- No backend: files are read in the browser and kept in React state only. Why: the brief requires local, account-free use.
+- No backend: files are read in the browser; recent results (raw text, re-parsed on load) persist only in localStorage via src/lib/history.ts. Why: local, account-free use; user chose on-device history.
 - The bundled fixture lives in src/lib/example-result.json (copied to public/ for download); the synthetic banner is driven solely by `_splitframe.synthetic === true`. Why: the marker must survive re-import.
 - Layout: compact header, full-bleed ambient stage (no plot card) with axis switch + slim 3-step guided rail and narrative line, Plot, and a floating evidence lens beside the active row (offset reported by Plot via onLocate); inline sheet on mobile; table in a disclosure. Why: one immersive experience, not a widget grid.
 - Failed points keep their measured rates visible (muted marks with coral ring, "Rejected"), never hidden. Why: rejection is about validity, not missing data.
 - MCP: public server in src/lib/mcp/ (tools reuse halo.ts via mcp/describe.ts); browser WebMCP tools in src/hooks/use-splitframe-tools.ts reuse the page's pick/setMode. Why: no accounts or stored data, so only the synthetic example and caller-sent files are exposed.
+- Entry flow: intro screen (components/splitframe/Home.tsx) shows first; opening a file, the example or a recent item switches to the viewer, logo returns home. Why: user chose a short intro over opening straight into the example.
