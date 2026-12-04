@@ -207,3 +207,30 @@ export function explainCheck(c: Check): string {
   }
   return `The ${c.name} check failed, so this point's speed cannot count toward a gain.`;
 }
+
+/** One plain-English sentence summarising the row. Uses Halo's recorded verdict and statuses only. */
+export function verdictSentence(r: HaloResult): string {
+  const pts = r.points;
+  const counted = pts.filter((p) => pointStatus(p) === "faster");
+  const rejected = pts.filter((p) => pointStatus(p) === "check-failed" && p.speedup !== null);
+  const capacity = pts.filter((p) => pointStatus(p) === "head-only");
+  const slower = pts.filter((p) => pointStatus(p) === "slower");
+  const parts: string[] = [];
+  const top = [...rejected].sort((a, b) => (b.speedup ?? 0) - (a.speedup ?? 0))[0];
+  if (top) parts.push(`The fastest-looking point, ${top.point} at ${top.speedup!.toFixed(2)}×, was rejected for ${failedChecks(top).map((c) => c.name).join(", ")}`);
+  if (counted.length) parts.push(`${counted.length} point${counted.length > 1 ? "s" : ""} sped up with checks passing`);
+  if (slower.length) parts.push(`${slower.map((p) => p.point).join(", ")} got slower`);
+  if (capacity.length) parts.push(`${capacity.map((p) => p.point).join(", ")} now fit${capacity.length > 1 ? "" : "s"} only on the patch, a capacity result with no speedup`);
+  const lead = r.verdict.pass
+    ? r.pointsComplete === false ? "Checks passed on a partial sweep." : "The row passed."
+    : "The row failed, so no speedup claim stands.";
+  return parts.length ? `${lead} ${parts.join("; ")}.` : lead;
+}
+
+export type CompareRow = { key: string; point: string; a: Point | null; b: Point | null };
+/** Align two runs by point key, keeping the first run's order and appending points only in the second. */
+export function compareRuns(a: HaloResult, b: HaloResult): CompareRow[] {
+  const rows: CompareRow[] = a.points.map((p) => ({ key: p.key, point: p.point, a: p, b: b.points.find((q) => q.key === p.key) ?? null }));
+  for (const q of b.points) if (!rows.some((x) => x.key === q.key)) rows.push({ key: q.key, point: q.point, a: null, b: q });
+  return rows;
+}

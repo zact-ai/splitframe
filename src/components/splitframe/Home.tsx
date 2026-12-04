@@ -19,7 +19,7 @@ export function Home({ history, error, onOpen, onExample, onRecent }: {
           Open a Halo result.json and see where a patch helped, where it regressed, and which measurements you can trust. Everything stays in your browser.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <button type="button" onClick={onOpen} className="rounded-full bg-signal px-6 py-2.5 text-[15px] font-medium text-foreground transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none">
+          <button type="button" onClick={onOpen} className="rounded-full bg-signal px-6 py-2.5 text-[15px] font-medium text-accent-foreground transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none">
             Open result
           </button>
           <button type="button" onClick={onExample} className="segmented rounded-full px-6 py-2.5 text-[15px] font-medium transition-colors hover:bg-foreground/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
@@ -38,7 +38,7 @@ export function Home({ history, error, onOpen, onExample, onRecent }: {
           <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {recent.map((e) => (
               <li key={e.id}>
-                <button type="button" onClick={() => onRecent(e)} className="w-full rounded-2xl bg-surface px-5 py-4 text-left shadow-[0_0_0_0.5px_oklch(1_0_0/8%)] transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring">
+                <button type="button" onClick={() => onRecent(e)} className="w-full rounded-2xl bg-surface px-5 py-4 text-left shadow-[0_0_0_0.5px_var(--rule)] transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring">
                   <span className="block truncate text-[15px] font-medium">{e.name}</span>
                   <span className="mt-1 block truncate text-[13px] text-muted-foreground">{e.result.row}</span>
                   <span className="mt-3 flex items-center justify-between text-[12px]">

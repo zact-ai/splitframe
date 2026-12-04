@@ -35,3 +35,19 @@ describe("Halo result interpretation", () => {
     expect(parseResult('{"row":"x","points":[]}').ok).toBe(false);
   });
 });
+
+import { compareRuns, verdictSentence } from "@/lib/halo";
+describe("verdict sentence and compare", () => {
+  it("failed row sentence never claims a win and names the rejected 4K point", () => {
+    const s = verdictSentence(r);
+    expect(s).toMatch(/^The row failed/);
+    expect(s).toMatch(/seq 4k, batch 1 at 1\.27×, was rejected for loss_mean/);
+    expect(s).toMatch(/seq 16k, batch 1 now fits only on the patch/);
+  });
+  it("compare aligns points by key and keeps points only in the second run", () => {
+    const b = { ...r, points: [...r.points.slice(1), { ...r.points[0]!, key: "999x1", point: "extra" }] };
+    const rows = compareRuns(r, b);
+    expect(rows.find((x) => x.key === "1024x1")!.b).toBeNull();
+    expect(rows.at(-1)!.a).toBeNull();
+  });
+});

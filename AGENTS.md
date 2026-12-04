@@ -37,3 +37,6 @@ use the editor.
 - Failed points keep their measured rates visible (muted marks with coral ring, "Rejected"), never hidden. Why: rejection is about validity, not missing data.
 - MCP: public server in src/lib/mcp/ (tools reuse halo.ts via mcp/describe.ts); browser WebMCP tools in src/hooks/use-splitframe-tools.ts reuse the page's pick/setMode. Why: no accounts or stored data, so only the synthetic example and caller-sent files are exposed.
 - Entry flow: intro screen (components/splitframe/Home.tsx) shows first; opening a file, the example or a recent item switches to the viewer, logo returns home. Why: user chose a short intro over opening straight into the example.
+- Theme follows the OS via `prefers-color-scheme` overrides of the base tokens in src/styles.css; components use tokens/`var(--rule)`, never literal white/black. Why: user wants system-based theme.
+- Share links: viewer state (run=example, point key, mode, view) mirrors into the query string with history.replaceState in routes/index.tsx; only the bundled example can be reopened from a link. Why: files never leave the browser.
+- Verdict sentence (`verdictSentence`) and two-run comparison (`compareRuns`, aligned by point key) live in halo.ts; Compare view picks the second run from Recent. Why: same tested rules as the rest of the viewer.

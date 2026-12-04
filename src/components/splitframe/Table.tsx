@@ -12,7 +12,7 @@ export function DataTable({ result, unit, active, onPick }: { result: HaloResult
     document.getElementById(`sf-row-${String(n)}`)?.focus();
   };
   return (
-    <div className="overflow-x-auto rounded-2xl bg-surface shadow-[0_0_0_0.5px_oklch(1_0_0/8%)]">
+    <div className="overflow-x-auto rounded-2xl bg-surface shadow-[0_0_0_0.5px_var(--rule)]">
       <table className="w-full min-w-[40rem] border-collapse tabular-nums text-[13px]">
         <caption className="sr-only">Measured values per point. Select a row to inspect it; dashes mean unavailable.</caption>
         <thead>

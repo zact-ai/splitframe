@@ -2,12 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { clearSaved, loadSaved, save, type HistoryEntry } from "@/lib/history";
 import example from "@/lib/example-result.json";
-import { failedChecks, firstFailureIndex, headline, parseResult, pointStatus, rateUnit, type HaloResult } from "@/lib/halo";
+import { failedChecks, firstFailureIndex, headline, parseResult, verdictSentence, pointStatus, rateUnit, type HaloResult } from "@/lib/halo";
 import { Logo } from "@/components/splitframe/marks";
 import { Plot, type Mode } from "@/components/splitframe/Plot";
 import { Inspector, summary } from "@/components/splitframe/Inspector";
 import { DataTable } from "@/components/splitframe/Table";
 import { Home } from "@/components/splitframe/Home";
+import { Compare } from "@/components/splitframe/Compare";
 import { useSplitframeTools } from "@/hooks/use-splitframe-tools";
 
 export const Route = createFileRoute("/")({
@@ -51,7 +52,9 @@ function Index() {
   const [active, setActive] = useState(() => Math.max(0, firstFailureIndex(initial)));
   const [hover, setHover] = useState<number | null>(null);
   const [mode, setMode] = useState<Mode>("throughput");
-  const [view, setView] = useState<"chart" | "table">("chart");
+  const [view, setView] = useState<"chart" | "table" | "compare">("chart");
+  const [compareId, setCompareId] = useState<number | null>(null);
+  const [copied, setCopied] = useState(false);
   // Results opened in this tab only (newest first); nothing is stored beyond the tab.
   const exampleEntry = (): HistoryEntry => ({ id: 0, name: "example-result.json", result: initial, at: new Date(), text: null });
   const [history, setHistory] = useState<HistoryEntry[]>(() => [exampleEntry()]);
@@ -59,9 +62,30 @@ function Index() {
   useEffect(() => {
     const saved = loadSaved();
     loaded.current = true;
+    // Shareable link: ?run=example&point=4096x1&mode=throughput&view=chart opens straight on that point.
+    const q = new URLSearchParams(window.location.search);
+    const m = q.get("mode"), v = q.get("view"), k = q.get("point");
+    if (m === "throughput" || m === "speedup" || m === "memory") setMode(m);
+    if (v === "chart" || v === "table" || v === "compare") setView(v);
+    if (q.get("run") === "example") {
+      setHome(false);
+      const i = initial.points.findIndex((p) => p.key === k);
+      if (i >= 0) setActive(i);
+    }
     if (saved.length) setHistory((h) => [...saved, ...h.filter((e) => !saved.some((s) => s.name === e.name))]);
   }, []);
   useEffect(() => { if (loaded.current) save(history); }, [history]);
+  useEffect(() => {
+    if (home) { window.history.replaceState(null, "", window.location.pathname + window.location.hash); return; }
+    const q = new URLSearchParams();
+    if (result.synthetic) q.set("run", "example");
+    if (current) q.set("point", current.key);
+    q.set("mode", mode); q.set("view", view);
+    window.history.replaceState(null, "", `${window.location.pathname}?${q.toString()}${window.location.hash}`);
+  });
+  const share = async () => {
+    try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 2200); } catch { setCopied(false); }
+  };
   const [recentOpen, setRecentOpen] = useState(false);
   const [home, setHome] = useState(true);
   const [step, setStep] = useState<number | null>(null);
@@ -199,7 +223,7 @@ function Index() {
             <button type="button" onClick={() => accept(loadExample(), "example-result.json")} aria-label="Restore example" className="hidden rounded-full sm:inline-block px-3 py-1.5 text-[13px] text-signal transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
               Restore example
             </button>
-            <button type="button" onClick={() => inputRef.current?.click()} className="rounded-full bg-signal px-4 py-1.5 text-[13px] font-medium text-foreground transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <button type="button" onClick={() => inputRef.current?.click()} className="rounded-full bg-signal px-4 py-1.5 text-[13px] font-medium text-accent-foreground transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               Open result
             </button>
             <input ref={inputRef} type="file" accept=".json,application/json" className="sr-only" aria-label="Open result file" tabIndex={-1}
@@ -223,8 +247,15 @@ function Index() {
           <span className={`font-semibold ${head.tone === "fail" ? "text-accent" : "text-signal"}`}>{head.tone === "fail" ? "Row failed" : head.text}</span>
           {result.pointsComplete === false && <span className="text-muted-foreground">Partial sweep · {result.pointsMissing.length} points missing</span>}
           <span className="text-muted-foreground">Reported gain {result.verdict.gain === null ? "unavailable" : `${result.verdict.gain.toFixed(2)}×`}{!result.verdict.pass && " · void while the row fails"}</span>
+          <button type="button" onClick={() => void share()} className="rounded-full segmented px-3 py-1 font-medium text-signal transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+            {copied ? "Link copied" : "Copy link to this point"}
+          </button>
           <span className="min-w-0 break-all text-muted-foreground/80">{result.baseCommit ?? "?"} → {result.headCommit ?? "?"} · {fileName}</span>
         </div>
+        <p data-testid="verdict-sentence" className={`mt-5 max-w-3xl border-l-2 pl-4 text-[15px] leading-relaxed ${head.tone === "fail" ? "border-accent" : "border-signal"}`}>
+          {verdictSentence(result)}
+          {!result.synthetic && <span className="mt-1 block text-xs text-muted-foreground">Links to your own files open the intro; the recipient opens the same file to see it.</span>}
+        </p>
       </div>
 
       <main className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-8">
@@ -238,17 +269,17 @@ function Index() {
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
               <div className="flex flex-wrap items-center gap-2">
               <div role="group" aria-label="View" className="segmented flex rounded-[10px] p-0.5">
-                {(["chart", "table"] as const).map((v) => (
-                  <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); if (v === "table") setLens({ top: 0, height: 0 }); setAnnounce(`${v === "chart" ? "Chart" : "Table"} view. Selection kept.`); }}
-                    className={`whitespace-nowrap rounded-[8px] px-3 py-1 text-[13px] font-medium transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-4 ${view === v ? "bg-foreground/[0.18] text-foreground shadow-[0_1px_3px_oklch(0_0_0/40%),inset_0_0.5px_0_oklch(1_0_0/12%)]" : "text-muted-foreground hover:text-foreground"}`}>
-                    {v === "chart" ? "Chart" : "Table"}
+                {(["chart", "table", "compare"] as const).map((v) => (
+                  <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); if (v === "table") setLens({ top: 0, height: 0 }); setAnnounce(`${v} view. Selection kept.`); }}
+                    className={`whitespace-nowrap rounded-[8px] px-3 py-1 text-[13px] font-medium transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-4 ${view === v ? "bg-foreground/[0.18] text-foreground shadow-[0_1px_3px_oklch(0_0_0/25%)]" : "text-muted-foreground hover:text-foreground"}`}>
+                    {v === "chart" ? "Chart" : v === "table" ? "Table" : "Compare"}
                   </button>
                 ))}
               </div>
               <div role="group" aria-label="Plot axis" className={`segmented rounded-[10px] p-0.5 ${view === "chart" ? "flex" : "hidden"}`}>
                 {modes.map((m) => (
                   <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setAnnounce(`Axis: ${modeName(m)}. Selection kept.`); }}
-                    className={`whitespace-nowrap rounded-[8px] px-3 py-1 text-[13px] font-medium transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-5 ${mode === m ? "bg-foreground/[0.18] text-foreground shadow-[0_1px_3px_oklch(0_0_0/40%),inset_0_0.5px_0_oklch(1_0_0/12%)]" : "text-muted-foreground hover:text-foreground"}`}>
+                    className={`whitespace-nowrap rounded-[8px] px-3 py-1 text-[13px] font-medium transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring sm:px-5 ${mode === m ? "bg-foreground/[0.18] text-foreground shadow-[0_1px_3px_oklch(0_0_0/25%)]" : "text-muted-foreground hover:text-foreground"}`}>
                     {modeName(m)}
                   </button>
                 ))}
@@ -298,9 +329,9 @@ function Index() {
                 {view === "chart" ? (<>
                 <Plot result={result} mode={mode} unit={unit} active={active} hover={hover} onPick={pick} onHover={setHover} onLocate={setLens} />
                 <p className="mt-2 hidden px-4 text-xs text-muted-foreground/70 md:block">Drag across rows or use ↑ ↓ to scrub</p>
-                </>) : (
-                  <DataTable result={result} unit={unit} active={active} onPick={pick} />
-                )}
+                </>) : view === "table" ? <DataTable result={result} unit={unit} active={active} onPick={pick} />
+                  : <Compare a={result} aName={fileName} others={history.filter((e) => e.name !== fileName)} bId={compareId} onPickB={setCompareId} activeKey={current?.key}
+                      onPick={(k) => { const i = result.points.findIndex((p) => p.key === k); if (i >= 0) pick(i); }} />}
               </div>
               <aside aria-label="Selected point" className={`relative min-w-0 ${view === "chart" ? "lg:min-h-[48rem]" : ""}`}>
                 <div
