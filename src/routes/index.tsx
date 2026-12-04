@@ -50,6 +50,9 @@ function Index() {
   const [hover, setHover] = useState<number | null>(null);
   const [mode, setMode] = useState<Mode>("throughput");
   const [view, setView] = useState<"chart" | "table">("chart");
+  // Results opened in this tab only (newest first); nothing is stored beyond the tab.
+  const [history, setHistory] = useState<{ id: number; name: string; result: HaloResult; at: Date }[]>(() => [{ id: 0, name: "example-result.json", result: initial, at: new Date() }]);
+  const [recentOpen, setRecentOpen] = useState(false);
   const [step, setStep] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [announce, setAnnounce] = useState("");
@@ -94,7 +97,9 @@ function Index() {
     pick(s.target);
   };
 
-  const accept = (r: HaloResult, name: string) => {
+  const accept = (r: HaloResult, name: string, record = true) => {
+    if (record) setHistory((h) => [{ id: Date.now(), name, result: r, at: new Date() }, ...h.filter((e) => e.name !== name)].slice(0, 12));
+    setRecentOpen(false);
     setResult(r);
     setFileName(name);
     setError(null);
@@ -136,16 +141,47 @@ function Index() {
         </div>
       )}
       <header className="sticky top-0 z-40 border-b border-foreground/[0.08] bg-background/70 backdrop-blur-xl backdrop-saturate-150">
-        <div className="mx-auto grid h-14 max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-8">
+        <div className="mx-auto grid h-14 max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Logo className="size-6 shrink-0" />
             <div className="min-w-0">
               <p className="text-[15px] font-semibold tracking-tight">Splitframe</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={() => accept(loadExample(), "example-result.json")} aria-label="Restore example" className="rounded-full px-3 py-1.5 text-[13px] text-signal transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
-              <span className="sm:hidden">Example</span><span className="hidden sm:inline">Restore example</span>
+          <nav aria-label="Sections" className="hidden items-center gap-1 text-[13px] text-muted-foreground md:flex">
+            {([["Evidence", "#evidence"], ["How Halo measures", "#method"], ["Provenance", "#provenance"]] as const).map(([t, h]) => (
+              <a key={h} href={h} className="rounded-full px-3 py-1.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">{t}</a>
+            ))}
+          </nav>
+          <div className="flex items-center justify-end gap-1 sm:gap-2">
+            <div className="relative">
+              <button type="button" aria-expanded={recentOpen} aria-haspopup="true" onClick={() => setRecentOpen((o) => !o)}
+                className="rounded-full px-3 py-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+                Recent <span className="tabular-nums text-foreground/50">{history.length}</span>
+              </button>
+              {recentOpen && (
+                <div className="material fixed inset-x-3 top-16 z-50 rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 p-1.5 motion-safe:animate-sf-in" onKeyDown={(e) => { if (e.key === "Escape") setRecentOpen(false); }}>
+                  <p className="px-3 pb-1 pt-2 text-[11px] font-medium text-muted-foreground">Opened in this tab</p>
+                  <ul>
+                    {history.map((e) => (
+                      <li key={e.id}>
+                        <button type="button" onClick={() => accept(e.result, e.name, false)}
+                          className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-[13px] transition-colors hover:bg-foreground/[0.08] focus-visible:outline-2 focus-visible:outline-ring ${e.name === fileName ? "bg-signal/15" : ""}`}>
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium">{e.name}</span>
+                            <span className="block truncate text-[11px] text-muted-foreground">{e.result.row}{e.result.synthetic ? " · synthetic" : ""} · {e.result.verdict.pass ? "passed" : "failed"}</span>
+                          </span>
+                          <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{e.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="px-3 pb-2 pt-1 text-[11px] text-muted-foreground/70">Cleared when you close the tab.</p>
+                </div>
+              )}
+            </div>
+            <button type="button" onClick={() => accept(loadExample(), "example-result.json")} aria-label="Restore example" className="hidden rounded-full sm:inline-block px-3 py-1.5 text-[13px] text-signal transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+              Restore example
             </button>
             <button type="button" onClick={() => inputRef.current?.click()} className="rounded-full bg-signal px-4 py-1.5 text-[13px] font-medium text-foreground transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               Open result
@@ -177,7 +213,7 @@ function Index() {
           <p role="alert" className="mt-4 rounded-xl bg-accent/10 px-4 py-3 text-sm ring-1 ring-accent/30">{error}</p>
         )}
 
-        <section aria-label="Evidence stage" className="relative mt-10">
+        <section id="evidence" aria-label="Evidence stage" className="relative mt-10 scroll-mt-20">
           <div className="stage-field pointer-events-none absolute -top-24 bottom-0 left-1/2 w-screen -translate-x-1/2" aria-hidden="true" />
           <div className="relative">
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
@@ -264,7 +300,7 @@ function Index() {
 
 
         <section className="mt-8 grid gap-10 px-1 pt-6 md:grid-cols-2">
-          <div>
+          <div id="method" className="scroll-mt-20">
             <h2 className="font-serif text-2xl font-semibold tracking-tight">How Halo measures</h2>
             <p className="mt-3 max-w-prose text-sm leading-relaxed">
               Halo runs the baseline and patched commits on the same workloads and writes the comparison; Splitframe only reads that evidence file, locally in your browser.
@@ -278,7 +314,7 @@ function Index() {
               ))}
             </ul>
           </div>
-          <div>
+          <div id="provenance" className="scroll-mt-20">
             <h2 className="font-serif text-2xl font-semibold tracking-tight">Provenance</h2>
             <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-sm">
               {([

@@ -216,7 +216,7 @@
 
 /* Frosted system material for floating chrome. */
 @utility material {
-  background: color-mix(in oklab, var(--surface-2) 62%, transparent);
+  background: color-mix(in oklab, var(--surface-2) 95%, transparent);
   backdrop-filter: saturate(180%) blur(24px);
   box-shadow: var(--shadow-soft);
 }
