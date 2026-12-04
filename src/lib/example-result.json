@@ -1,0 +1,22 @@
+{
+  "_splitframe": {"synthetic": true, "label": "Illustrative example", "description": "All values are fabricated UI test data. No hardware ran this experiment."},
+  "row": "gemma4-26b-a4b-sft-ep2", "method": "sft", "launcher": "torchrun", "unit": "tokens",
+  "model": {"id": "google/gemma-4-26B-A4B-it"},
+  "base_commit": "example-base", "head_commit": "example-patch", "repeats": 3,
+  "gpu_name": "H200 (illustrative)", "world_size": 2, "points_complete": false,
+  "points_missing": ["1024xmax","2048xmax","4096xmax","8192xmax","16384xmax","32768xmax"],
+  "points_outside_row": [],
+  "points": [
+    {"point":"seq 1k, batch 1","key":"1024x1","base_fits":true,"head_fits":true,"fit_problems":[],"base_peak_allocated_gib":90,"head_peak_allocated_gib":87,"base_repeats":[7950,8000,8040],"base_rate":8000,"head_repeats":[7990,8030,8080],"head_rate":8030,"noise_margin":0.022453300124533,"within_noise":true,"speedup":1.0,
+     "checks":{"batch_digests":{"pass":true,"problems":[]},"finite_loss":{"pass":true,"problems":[]},"loss_mean":{"pass":true,"base_mean":1.62,"head_mean":1.619,"allowed":0.009,"outside":[]}}},
+    {"point":"seq 2k, batch 1","key":"2048x1","base_fits":true,"head_fits":true,"fit_problems":[],"base_peak_allocated_gib":102,"head_peak_allocated_gib":96,"base_repeats":[8180,8200,8220],"base_rate":8200,"head_repeats":[9060,9100,9120],"head_rate":9100,"noise_margin":0.01,"within_noise":false,"speedup":1.1097560975609757,
+     "checks":{"batch_digests":{"pass":true,"problems":[]},"finite_loss":{"pass":true,"problems":[]},"loss_mean":{"pass":true,"base_mean":1.62,"head_mean":1.619,"allowed":0.009,"outside":[]}}},
+    {"point":"seq 4k, batch 1","key":"4096x1","base_fits":true,"head_fits":true,"fit_problems":[],"base_peak_allocated_gib":119,"head_peak_allocated_gib":106,"base_repeats":[8150,8200,8230],"base_rate":8200,"head_repeats":[10370,10400,10420],"head_rate":10400,"noise_margin":0.013086303939962476,"within_noise":false,"speedup":1.2682926829268293,
+     "checks":{"batch_digests":{"pass":true,"problems":[]},"finite_loss":{"pass":true,"problems":[]},"loss_mean":{"pass":false,"base_mean":1.62,"head_mean":1.648,"allowed":0.009,"outside":["Example: mean loss differs by 0.028, above the allowed 0.009."]}}},
+    {"point":"seq 8k, batch 1","key":"8192x1","base_fits":true,"head_fits":true,"fit_problems":[],"base_peak_allocated_gib":129,"head_peak_allocated_gib":122,"base_repeats":[8010,8040,8070],"base_rate":8040,"head_repeats":[7470,7500,7540],"head_rate":7500,"noise_margin":0.01546268656716418,"within_noise":false,"speedup":0.9328358208955224,
+     "checks":{"batch_digests":{"pass":true,"problems":[]},"finite_loss":{"pass":true,"problems":[]},"loss_mean":{"pass":true,"base_mean":1.62,"head_mean":1.619,"allowed":0.009,"outside":[]}}},
+    {"point":"seq 16k, batch 1","key":"16384x1","base_fits":false,"head_fits":true,"fit_problems":[],"base_peak_allocated_gib":null,"head_peak_allocated_gib":130,"head_repeats":[7080,7100,7130],"head_rate":7100},
+    {"point":"seq 32k, batch 1","key":"32768x1","base_fits":false,"head_fits":false,"fit_problems":[],"base_peak_allocated_gib":null,"head_peak_allocated_gib":null}
+  ],
+  "verdict": {"gain":1.0704418017863433,"points_measured":4,"points_outside_noise":3,"points_fit_on_head_only":["seq 16k, batch 1"],"failed":["seq 4k, batch 1: loss_mean"],"pass":false}
+}
