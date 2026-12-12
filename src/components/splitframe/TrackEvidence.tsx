@@ -94,8 +94,11 @@ export function TrackEvidence({ id }: { id: CaseId }) {
       <p className="text-sm">
         This result measures packed raw-text offline CPU preparation with this model’s tokenizer,
         not model training or inference. No model weights, training steps or GPU-memory saving were
-        measured. Benchmark-rate gain is not the percentage reduction in whole-launch time. No H200
-        gain or unmeasured workload is claimed.
+        measured. Benchmark-rate gain is not the percentage reduction in whole-launch time.{" "}
+        {id === "gemma" || id === "gemma-first"
+          ? "Gemma’s two H200 comparisons stayed within timing noise; no H200 gain is claimed."
+          : "No H200 comparison was recorded for this model, and no H200 result is claimed."}{" "}
+        No unmeasured workload is claimed.
       </p>
       <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm text-signal">
         <Link to="/" search={{ run: id }}>

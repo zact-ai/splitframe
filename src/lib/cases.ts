@@ -6,6 +6,7 @@ import gptOss from "./gpt-oss-result.json";
 import mistral from "./mistral-result.json";
 import nemotron from "./nemotron-result.json";
 import inkling from "./inkling-result.json";
+import museGlimmer from "./muse-glimmer-result.json";
 import { parseResult } from "./halo";
 
 export const caseIds = [
@@ -17,6 +18,7 @@ export const caseIds = [
   "mistral",
   "nemotron",
   "inkling",
+  "muse-glimmer",
 ] as const;
 export type CaseId = (typeof caseIds)[number];
 export const caseLabels: Record<CaseId, string> = {
@@ -28,6 +30,7 @@ export const caseLabels: Record<CaseId, string> = {
   mistral: "Mistral Small 4 / opt-mistral",
   nemotron: "Nemotron 3.5 Lightning / opt-nemotron",
   inkling: "Inkling 2 Small / opt-inkling",
+  "muse-glimmer": "Muse Glimmer 30B / opt-meta",
 };
 export function loadCase(id: CaseId) {
   const source = {
@@ -39,6 +42,7 @@ export function loadCase(id: CaseId) {
     mistral,
     nemotron,
     inkling,
+    "muse-glimmer": museGlimmer,
   }[id];
   const text = JSON.stringify(source, null, 2);
   const parsed = parseResult(text);
@@ -60,6 +64,7 @@ export const realCaseIds = [
   "mistral",
   "nemotron",
   "inkling",
+  "muse-glimmer",
 ] as const;
 export const caseTracks: Record<CaseId, string> = {
   gemma: "opt-gemma",
@@ -69,6 +74,7 @@ export const caseTracks: Record<CaseId, string> = {
   mistral: "opt-mistral",
   nemotron: "opt-nemotron",
   inkling: "opt-inkling",
+  "muse-glimmer": "opt-meta",
   example: "synthetic",
 };
 export function caseAnchor(id: CaseId) {

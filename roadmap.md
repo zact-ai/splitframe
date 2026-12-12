@@ -19,3 +19,8 @@
 - [x] Replace case tabs with an accessible grouped selector; enlarge clocks and completion gap.
 - [x] Add directly linkable branch evidence, provenance, reproduction and limits to the writeup.
 - [x] Run tests, changed-file checks and desktop/mobile preview; keep unpublished.
+
+# Muse Glimmer opt-meta evidence
+- [x] Bundle exact Muse Glimmer JSON as a separate real case with download and stable writeup anchor.
+- [x] Clarify that only Gemma had within-noise H200 comparisons; no other model has an H200 claim.
+- [x] Run tests and desktop/mobile preview checks; report repository URL only if known; do not publish.

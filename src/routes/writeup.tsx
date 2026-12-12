@@ -12,7 +12,7 @@ export const Route = createFileRoute("/writeup")({
       {
         name: "description",
         content:
-          "Method, six model tracks, exact Halo CPU preparation evidence, per-branch reproduction, provenance and limits.",
+          "Method, seven model tracks, exact Halo CPU preparation evidence, per-branch reproduction, provenance and limits.",
       },
       { property: "og:title", content: "Splitframe — One map pass for packed-text preparation" },
       {
@@ -104,11 +104,11 @@ function Writeup() {
           <p>
             This page’s primary claim is opt-gemma, supported by the independent Gemma confirmation.
             Qwen / opt-hf, GPT-OSS / opt-gpt-oss, Mistral Small 4 / opt-mistral, Nemotron 3.5
-            Lightning / opt-nemotron and Inkling 2 Small / opt-inkling each have a prepared separate
-            branch, the same frozen patch and their own official five-repeat evidence. None of these
-            branches has been publicly handed in. Their results are not Gemma scores. Each file
-            records passing inputs, ordered packed-batch digests, cold launches and whole-launch
-            checks. Halo compares ordered input_ids and seq_lengths.
+            Lightning / opt-nemotron, Inkling 2 Small / opt-inkling and Muse Glimmer 30B / opt-meta
+            each have a prepared separate branch, the same frozen patch and their own official
+            five-repeat evidence. None of these branches has been publicly handed in. Their results
+            are not Gemma scores. Each file records passing inputs, ordered packed-batch digests,
+            cold launches and whole-launch checks. Halo compares ordered input_ids and seq_lengths.
           </p>
           <div className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[570px] text-left text-sm tabular-nums">
@@ -219,9 +219,10 @@ function Writeup() {
           <pre className="mt-5 overflow-x-auto rounded-md bg-surface-2 p-4 text-xs leading-relaxed">{`HALO_TEXT_TOKENIZE_BATCHED=1 python scripts/benchmarks/reference/compare.py measure gemma4-26b-a4b-data-processing-cpu16\n\nHALO_TEXT_TOKENIZE_BATCHED=1 python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-data-processing-cpu16 --base ${base} --repeats 5`}</pre>
           <p>
             For Qwen, use qwen3-4b-data-processing-cpu16; for GPT-OSS, use
-            gpt-oss-20b-data-processing-cpu16. Each belongs to its own entry. Recorded source
-            commits are preserved below; they are not silently replaced by the current candidate
-            commit.
+            gpt-oss-20b-data-processing-cpu16; for Muse Glimmer, use
+            muse-glimmer-30b-data-processing-cpu16. Each belongs to its own entry, and every track
+            section below gives its exact reproduction command. Recorded source commits are
+            preserved; they are not silently replaced by the current candidate commit.
           </p>
           <p className="text-sm text-muted-foreground">
             FineWeb Edu uses revision 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9, linked in Sources
@@ -244,10 +245,11 @@ function Writeup() {
             saving.
           </p>
           <p>
-            Two H200 comparisons preserved output but remained within timing noise: no H200 gain is
-            claimed. An earlier Gemma SFT loss experiment was slower and is not part of this
-            candidate. Exploratory two-repeat variants do not establish scored gains. No H200 or
-            exploratory preview result contributes to the RTX claims above.
+            Only Gemma had H200 comparisons: two runs preserved output but remained within timing
+            noise, so no Gemma H200 gain is claimed. No H200 result is claimed for any other model.
+            An earlier Gemma SFT loss experiment was slower and is not part of this candidate.
+            Exploratory two-repeat variants do not establish scored gains. Neither the Gemma H200
+            comparisons nor exploratory preview results contribute to the RTX claims above.
           </p>
           <p>
             Splitframe interprets supplied evidence; it does not rerun or independently certify

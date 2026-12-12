@@ -48,13 +48,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Inspect official Gemma, Qwen, GPT-OSS, Mistral, Nemotron and Inkling CPU preparation evidence, ordered-output checks, and exact benchmark clocks.",
+          "Inspect official Gemma, Qwen, GPT-OSS, Mistral, Nemotron, Inkling and Muse Glimmer CPU preparation evidence, ordered-output checks, and exact benchmark clocks.",
       },
       { property: "og:title", content: "Splitframe — Real Halo preparation evidence" },
       {
         property: "og:description",
         content:
-          "Six model tracks, real CPU preparation results, aligned clocks and preserved ordered-output checks. Gemma remains primary.",
+          "Seven model tracks, real CPU preparation results, aligned clocks and preserved ordered-output checks. Gemma remains primary.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

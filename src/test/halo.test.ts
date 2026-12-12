@@ -249,7 +249,7 @@ describe("Three additional official model tracks", () => {
       expect(r.cpusPinned).toHaveLength(16);
     });
   it("keeps existing identities and stable branch anchors", () => {
-    expect([-1, -2, -3, -4, -5, -6, -7, -8].map(caseForHistoryId)).toEqual([
+    expect([-1, -2, -3, -4, -5, -6, -7, -8, -9].map(caseForHistoryId)).toEqual([
       "gemma",
       "qwen",
       "example",
@@ -258,6 +258,7 @@ describe("Three additional official model tracks", () => {
       "mistral",
       "nemotron",
       "inkling",
+      "muse-glimmer",
     ]);
     expect(realCaseIds.map(caseAnchor)).toEqual([
       "opt-gemma",
@@ -267,6 +268,41 @@ describe("Three additional official model tracks", () => {
       "opt-mistral",
       "opt-nemotron",
       "opt-inkling",
+      "opt-meta",
     ]);
+  });
+});
+
+describe("Muse Glimmer official opt-meta evidence", () => {
+  it("preserves the exact five-repeat result, revisions, row and passing checks", () => {
+    const r = loadCase("muse-glimmer").result;
+    const p = r.points[0]!;
+    expect(r.modelId).toBe("meta-models/Muse-Glimmer-30B");
+    expect(r.modelRevision).toBe("1297fd7dfeac4598948a5d15886968435c81c2b7");
+    expect(r.row).toBe("muse-glimmer-30b-data-processing-cpu16");
+    expect([p.baseRate, p.headRate, p.speedup, p.noiseMargin]).toEqual([
+      4021.0704089428605, 4985.044865403789, 1.2397308075772684, 0.036204242648543154,
+    ]);
+    expect(r.verdict.gain).toBe(1.2397308075772684);
+    expect(r.verdict.pass).toBe(true);
+    expect(p.withinNoise).toBe(false);
+    expect(p.checks?.map((c) => [c.name, c.pass])).toEqual([
+      ["inputs", true],
+      ["batch_digests", true],
+      ["cold_launches", true],
+      ["whole_launch", true],
+    ]);
+    expect([p.baseLaunches.length, p.headLaunches.length, r.repeats]).toEqual([5, 5, 5]);
+    expect([p.baseLaunchSeconds, p.headLaunchSeconds]).toEqual([40.4, 35.8]);
+    expect(preparationTimings(p)).toEqual({ base: 24.869, patch: 20.06, saved: 24.869 - 20.06 });
+    expect(r.headCommit).toBe("830fd196533bf7fa056016a16bf76f84ffa4550f");
+    expect(r.baseCommit).toBe("f08583f65e4bb927f0f3d61d6d16daaa01ef7824");
+    expect(r.cpusPinned).toHaveLength(16);
+    expect(r.synthetic).toBe(false);
+  });
+  it("appends opt-meta without changing earlier history identities", () => {
+    expect(caseForHistoryId(-9)).toBe("muse-glimmer");
+    expect(caseAnchor("muse-glimmer")).toBe("opt-meta");
+    expect(loadCase("muse-glimmer").name).toBe("muse-glimmer-result.json");
   });
 });
