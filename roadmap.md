@@ -13,3 +13,9 @@
 - [x] Bundle Gemma first run and GPT-OSS as separately labeled real cases; update writeup and downloads.
 - [x] Make the time lens visibly draggable across both clocks; verify tests and preview.
 - [ ] Connect and exercise opt-in Firecrawl source provenance — waiting for a managed Firecrawl connection.
+
+# Additional model tracks and instrument composition
+- [x] Bundle and verify Mistral, Nemotron and Inkling official evidence without changing parsing.
+- [x] Replace case tabs with an accessible grouped selector; enlarge clocks and completion gap.
+- [x] Add directly linkable branch evidence, provenance, reproduction and limits to the writeup.
+- [x] Run tests, changed-file checks and desktop/mobile preview; keep unpublished.

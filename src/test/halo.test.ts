@@ -1,3 +1,4 @@
+import { caseAnchor, realCaseIds } from "@/lib/cases";
 import { describe, expect, it } from "vitest";
 import example from "@/lib/example-result.json";
 import { firstFailureIndex, headline, parseResult, pointStatus } from "@/lib/halo";
@@ -187,5 +188,85 @@ describe("Additional official evidence", () => {
     expect(caseForHistoryId(-5)).toBe("gpt-oss");
     expect(loadCase("gemma-first").name).toBe("gemma-first-result.json");
     expect(loadCase("gpt-oss").name).toBe("gpt-oss-result.json");
+  });
+});
+
+describe("Three additional official model tracks", () => {
+  const cases = [
+    {
+      id: "mistral",
+      base: 4371.011452050005,
+      head: 5578.178167010655,
+      gain: 1.2761756010486975,
+      noise: 0.012820961063193139,
+      revision: "a11f36bebf709121056b1dbcc943d1c6afbe494d",
+      row: "mistral-small-4-data-processing-cpu16",
+    },
+    {
+      id: "nemotron",
+      base: 4363.001745200698,
+      head: 5512.375282509233,
+      gain: 1.2634364147511163,
+      noise: 0.023639012400688924,
+      revision: "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+      row: "nemotron-3.5-lightning-data-processing-cpu16",
+    },
+    {
+      id: "inkling",
+      base: 3981.050201043035,
+      head: 5049.99495000505,
+      gain: 1.2685082314917684,
+      noise: 0.04818593027506364,
+      revision: "885d78bfca61a7e9a498e33cfa7ad35850533b8c",
+      row: "inkling2-small-data-processing-cpu16",
+    },
+  ] as const;
+  for (const c of cases)
+    it(`preserves ${c.id} official evidence`, () => {
+      const r = loadCase(c.id).result;
+      const p = r.points[0]!;
+      expect([p.baseRate, p.headRate, p.speedup, p.noiseMargin]).toEqual([
+        c.base,
+        c.head,
+        c.gain,
+        c.noise,
+      ]);
+      expect(r.verdict.gain).toBe(c.gain);
+      expect(r.verdict.pass).toBe(true);
+      expect(p.withinNoise).toBe(false);
+      expect(p.checks?.map((c) => [c.name, c.pass])).toEqual([
+        ["inputs", true],
+        ["batch_digests", true],
+        ["cold_launches", true],
+        ["whole_launch", true],
+      ]);
+      expect([p.baseLaunches.length, p.headLaunches.length, r.repeats]).toEqual([5, 5, 5]);
+      expect(r.row).toBe(c.row);
+      expect(r.modelRevision).toBe(c.revision);
+      expect(r.headCommit).toBe("830fd196533bf7fa056016a16bf76f84ffa4550f");
+      expect(r.baseCommit).toBe("f08583f65e4bb927f0f3d61d6d16daaa01ef7824");
+      expect(r.synthetic).toBe(false);
+      expect(r.cpusPinned).toHaveLength(16);
+    });
+  it("keeps existing identities and stable branch anchors", () => {
+    expect([-1, -2, -3, -4, -5, -6, -7, -8].map(caseForHistoryId)).toEqual([
+      "gemma",
+      "qwen",
+      "example",
+      "gemma-first",
+      "gpt-oss",
+      "mistral",
+      "nemotron",
+      "inkling",
+    ]);
+    expect(realCaseIds.map(caseAnchor)).toEqual([
+      "opt-gemma",
+      "opt-gemma-first",
+      "opt-hf",
+      "opt-gpt-oss",
+      "opt-mistral",
+      "opt-nemotron",
+      "opt-inkling",
+    ]);
   });
 });

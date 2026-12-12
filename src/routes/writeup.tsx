@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Download, ExternalLink } from "lucide-react";
-import { caseLabels, loadCase, type CaseId } from "@/lib/cases";
+import { caseAnchor, caseLabels, realCaseIds, loadCase } from "@/lib/cases";
 import { preparationTimings } from "@/lib/halo";
+import { TrackEvidence } from "@/components/splitframe/TrackEvidence";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/writeup")({
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/writeup")({
       {
         name: "description",
         content:
-          "Method, measured Gemma, Qwen and GPT-OSS evidence, reproduction and limits of the Halo CPU preparation optimization.",
+          "Method, six model tracks, exact Halo CPU preparation evidence, per-branch reproduction, provenance and limits.",
       },
       { property: "og:title", content: "Splitframe — One map pass for packed-text preparation" },
       {
@@ -30,9 +31,8 @@ const base = "f08583f65e4bb927f0f3d61d6d16daaa01ef7824";
 function Writeup() {
   const gemma = loadCase("gemma").result;
   const qwen = loadCase("qwen").result;
-  const gemmaFirst = loadCase("gemma-first").result;
   const gptOss = loadCase("gpt-oss").result;
-  const realCases: CaseId[] = ["gemma", "gemma-first", "qwen", "gpt-oss"];
+  const realCases = realCaseIds;
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl">
@@ -103,13 +103,12 @@ function Writeup() {
           <h2 className="text-2xl font-medium">02 / Evidence</h2>
           <p>
             This page’s primary claim is opt-gemma, supported by the independent Gemma confirmation.
-            Qwen also has its own prepared opt-hf submission branch, using the same frozen patch and
-            its own five-repeat evidence. The Qwen submission remains unpublished and has not been
-            handed in; its result is not a Gemma score. GPT-OSS 20B also has a prepared separate
-            opt-gpt-oss branch and its own five-repeat evidence; it has not been submitted. These
-            additional cases are available in this unpublished viewer, not claimed as public
-            submissions. Each file records passing inputs, ordered packed-batch digests, cold
-            launches and whole-launch checks. Halo compares ordered input_ids and seq_lengths.
+            Qwen / opt-hf, GPT-OSS / opt-gpt-oss, Mistral Small 4 / opt-mistral, Nemotron 3.5
+            Lightning / opt-nemotron and Inkling 2 Small / opt-inkling each have a prepared separate
+            branch, the same frozen patch and their own official five-repeat evidence. None of these
+            branches has been publicly handed in. Their results are not Gemma scores. Each file
+            records passing inputs, ordered packed-batch digests, cold launches and whole-launch
+            checks. Halo compares ordered input_ids and seq_lengths.
           </p>
           <div className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[570px] text-left text-sm tabular-nums">
@@ -123,17 +122,21 @@ function Writeup() {
                 </tr>
               </thead>
               <tbody>
-                {[
-                  { name: "opt-gemma · Gemma confirmation", r: gemma },
-                  { name: "opt-gemma · Gemma first official run", r: gemmaFirst },
-                  { name: "opt-hf · Qwen five-repeat evidence", r: qwen },
-                  { name: "opt-gpt-oss · GPT-OSS 20B five-repeat evidence", r: gptOss },
-                ].map(({ name, r }) => {
+                {realCases.map((id) => {
+                  const r = loadCase(id).result;
+                  const name = caseLabels[id];
                   const p = r.points[0];
                   if (!p) return null;
                   return (
                     <tr key={name} className="border-t border-border">
-                      <th className="py-4 pr-3 font-medium">{name}</th>
+                      <th className="py-4 pr-3 font-medium">
+                        <a
+                          href={`#${caseAnchor(id)}`}
+                          className="underline decoration-border underline-offset-4"
+                        >
+                          {name}
+                        </a>
+                      </th>
                       <td>
                         {p.baseRate?.toFixed(1)} → {p.headRate?.toFixed(1)}
                       </td>
@@ -176,14 +179,24 @@ function Writeup() {
               frozen patch, its own five-repeat result (+25.33%); unpublished and not handed in.
             </p>
             <p className="text-muted-foreground">
-              Submission manifests remain separate and have no public links yet. Both Gemma runs,
-              Qwen and GPT-OSS results can be inspected in the viewer and downloaded below.
+              Submission manifests remain separate and have no public links yet. Both Gemma runs and
+              all model-track results can be inspected in the viewer and downloaded below.
             </p>
           </div>
           <p className="text-sm">
             <strong>opt-gpt-oss / GPT-OSS manifest:</strong> separate prepared branch, same frozen
             patch, its own five-repeat evidence; not yet submitted.
           </p>
+          <nav
+            aria-label="Model tracks"
+            className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-sm text-signal"
+          >
+            {realCases.map((id) => (
+              <a key={id} href={`#${caseAnchor(id)}`}>
+                {caseLabels[id]}
+              </a>
+            ))}
+          </nav>
           <div className="mt-5 flex flex-wrap gap-3">
             {realCases.map((id) => (
               <Button key={id} asChild variant="instrument">
@@ -210,41 +223,18 @@ function Writeup() {
             commits are preserved below; they are not silently replaced by the current candidate
             commit.
           </p>
-          {realCases.map((id) => {
-            const r = loadCase(id).result;
-            return (
-              <dl
-                key={id}
-                className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-xs"
-              >
-                <dt className="text-muted-foreground">Evidence case</dt>
-                <dd>{caseLabels[id]}</dd>
-                <dt className="text-muted-foreground">Model</dt>
-                <dd className="break-all">{r.modelId}</dd>
-                <dt className="text-muted-foreground">Revision</dt>
-                <dd className="break-all">{r.modelRevision}</dd>
-                <dt className="text-muted-foreground">Base commit</dt>
-                <dd className="break-all">{r.baseCommit}</dd>
-                <dt className="text-muted-foreground">Recorded patch</dt>
-                <dd className="break-all">{r.headCommit}</dd>
-                {r.dataHashes.map((h) => (
-                  <div key={h.key} className="contents">
-                    <dt className="text-muted-foreground">{h.key}</dt>
-                    <dd className="break-all">{h.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            );
-          })}
           <p className="text-sm text-muted-foreground">
             FineWeb Edu uses revision 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9, linked in Sources
             below. The result files record source hashes rather than a dataset revision. Measured
             implementation code last changed at 610d6705; the unchanged frozen candidate is
             830fd196. The Gemma confirmation records 6395c87f; the first official Gemma run records
-            610d6705. Qwen and GPT-OSS each record 830fd196. Exact full commits and model revisions
-            above come from each result JSON.
+            610d6705. The other model tracks each record 830fd196. Exact full commits and model
+            revisions in the track sections come from each result JSON.
           </p>
         </section>
+        {realCases.map((id) => (
+          <TrackEvidence key={id} id={id} />
+        ))}
         <section id="limits" className="article-section">
           <h2 className="text-2xl font-medium">04 / Limits</h2>
           <p>

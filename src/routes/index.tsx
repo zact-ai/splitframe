@@ -1,7 +1,17 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clearSaved, loadSaved, save, type HistoryEntry } from "@/lib/history";
-import { caseForHistoryId, caseIds, caseLabels, loadCase, type CaseId } from "@/lib/cases";
+import {
+  caseAnchor,
+  caseForHistoryId,
+  caseIds,
+  caseTracks,
+  realCaseIds,
+  caseLabels,
+  loadCase,
+  type CaseId,
+} from "@/lib/cases";
+import { CaseSelector } from "@/components/splitframe/CaseSelector";
 import { Button } from "@/components/ui/button";
 import { Timeline } from "@/components/splitframe/Timeline";
 import { Download, FileJson, Upload, ArrowUpRight } from "lucide-react";
@@ -24,19 +34,27 @@ import { Compare } from "@/components/splitframe/Compare";
 import { useSplitframeTools } from "@/hooks/use-splitframe-tools";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search): { run?: string; point?: string; mode?: string; view?: string } => {
+    const values: { run?: string; point?: string; mode?: string; view?: string } = {};
+    for (const key of ["run", "point", "mode", "view"] as const) {
+      const value = search[key];
+      if (typeof value === "string") values[key] = value;
+    }
+    return values;
+  },
   head: () => ({
     meta: [
       { title: "Splitframe — Real Halo preparation evidence" },
       {
         name: "description",
         content:
-          "Inspect both opt-gemma runs, prepared opt-hf Qwen and opt-gpt-oss GPT-OSS CPU preparation evidence, ordered-output checks, and exact benchmark clocks.",
+          "Inspect official Gemma, Qwen, GPT-OSS, Mistral, Nemotron and Inkling CPU preparation evidence, ordered-output checks, and exact benchmark clocks.",
       },
       { property: "og:title", content: "Splitframe — Real Halo preparation evidence" },
       {
         property: "og:description",
         content:
-          "Real Gemma, Qwen and GPT-OSS CPU preparation results with aligned clocks and preserved ordered-output checks.",
+          "Six model tracks, real CPU preparation results, aligned clocks and preserved ordered-output checks. Gemma remains primary.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -63,6 +81,8 @@ const LINKS = {
 };
 
 function Index() {
+  const initialSearch = useRef(Route.useSearch());
+  const [ready, setReady] = useState(false);
   const initialCase = loadCase("gemma");
   const initial = initialCase.result;
   const [result, setResult] = useState<HaloResult>(initial);
@@ -105,7 +125,7 @@ function Index() {
       m = q.get("mode");
     if (m === "throughput" || m === "speedup" || m === "memory") setMode(m);
     if (v === "sweep" || v === "table" || v === "compare") setView(v);
-    const run = q.get("run");
+    const run = initialSearch.current.run ?? q.get("run");
     const id = caseIds.find((id) => id === run);
     if (id) {
       const c = loadCase(id);
@@ -118,11 +138,13 @@ function Index() {
     }
     if (saved.length)
       setHistory((h) => [...saved, ...h.filter((e) => !saved.some((s) => s.name === e.name))]);
+    setReady(true);
   }, []);
   useEffect(() => {
     if (loaded.current) save(history);
   }, [history]);
   useEffect(() => {
+    if (!ready) return;
     const q = new URLSearchParams();
     if (builtIn) q.set("run", builtIn);
     q.set("mode", mode);
@@ -418,21 +440,14 @@ function Index() {
         )}
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:mt-6">
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Evidence case">
-            {caseIds.map((id) => (
-              <Button
-                key={id}
-                variant="instrument"
-                size="sm"
-                aria-pressed={builtIn === id}
-                onClick={() => chooseCase(id)}
-              >
-                {caseLabels[id]}
-              </Button>
-            ))}
-          </div>
-          <Link to="/writeup" className="flex items-center gap-1 text-xs text-muted-foreground">
-            Read the writeup <ArrowUpRight className="size-3" />
+          <CaseSelector value={builtIn} onChange={chooseCase} />
+          <Link
+            to="/writeup"
+            hash={builtIn === "example" ? "limits" : builtIn ? caseAnchor(builtIn) : "evidence"}
+            className="flex items-center gap-1 text-xs text-muted-foreground"
+          >
+            {builtIn === "example" ? "Read example limits" : "Read this track"}{" "}
+            <ArrowUpRight className="size-3" />
           </Link>
         </div>
         {result.method === "data-processing" && (
@@ -443,21 +458,26 @@ function Index() {
                 ? " / OPT-GEMMA / INDEPENDENT CONFIRMATION"
                 : builtIn === "gemma-first"
                   ? " / OPT-GEMMA / FIRST OFFICIAL RUN"
-                  : builtIn === "gpt-oss"
-                    ? " / OPT-GPT-OSS / PREPARED SUBMISSION"
-                    : builtIn === "qwen"
-                      ? " / OPT-HF / PREPARED SUBMISSION"
-                      : ""}
+                  : builtIn && builtIn !== "example"
+                    ? ` / ${caseTracks[builtIn].toUpperCase()} / PREPARED BRANCH`
+                    : ""}
             </p>
-            {(builtIn === "qwen" || builtIn === "gpt-oss") && (
-              <p className="mt-2 text-xs text-muted-foreground">
-                Separate prepared {builtIn === "qwen" ? "opt-hf" : "opt-gpt-oss"} submission branch
-                · same frozen patch · own five-repeat evidence. Unpublished; not handed in. Its
-                manifest is separate from opt-gemma.
-              </p>
-            )}
-            <h1 className="mt-2 text-3xl font-medium sm:text-4xl">
-              {result.modelId?.split("/").at(-1) ?? result.row}
+            {builtIn &&
+              builtIn !== "gemma" &&
+              builtIn !== "gemma-first" &&
+              builtIn !== "example" && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Prepared {caseTracks[builtIn]} branch. Unpublished; not handed in.
+                  <span className="hidden sm:inline">
+                    {" "}
+                    Same frozen patch · own five-repeat evidence · separate from opt-gemma.
+                  </span>
+                </p>
+              )}
+            <h1 className="mt-2 break-words text-3xl font-medium sm:text-4xl">
+              {builtIn && builtIn !== "example" && builtIn !== "gemma" && builtIn !== "gemma-first"
+                ? caseLabels[builtIn].split(" / ")[0]
+                : (result.modelId?.split("/").at(-1) ?? result.row)}
             </h1>
             <p className="mt-3 text-sm text-muted-foreground">
               Packed raw-text preparation · {result.cpusPinned.length || "Unrecorded"} pinned CPUs
@@ -554,7 +574,7 @@ function Index() {
         <section
           id="evidence"
           aria-label="Evidence"
-          className="mt-2 grid scroll-mt-20 items-start gap-7 sm:mt-6 lg:grid-cols-[minmax(0,1fr)_25rem]"
+          className="mt-2 grid scroll-mt-20 items-start gap-7 sm:mt-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
         >
           <div className="min-w-0">
             {view === "sweep" ? (
@@ -682,11 +702,10 @@ function Index() {
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-xs">
             {(
               [
-                ["Gemma confirmation JSON", "/gemma-result.json"],
-                ["Gemma first official run JSON", "/gemma-first-result.json"],
-                ["GPT-OSS 20B JSON", "/gpt-oss-result.json"],
-                ["Qwen JSON", "/qwen-result.json"],
-                ["Synthetic stress-test JSON", "/example-result.json"],
+                ...realCaseIds.map(
+                  (id) => [caseLabels[id] + " JSON", `/${id}-result.json`] as const,
+                ),
+                ["Synthetic stress test JSON", "/example-result.json"],
                 ["Benchmark protocol", LINKS.protocol],
                 ["Judging code", LINKS.judging],
                 ["Result writer", LINKS.writer],

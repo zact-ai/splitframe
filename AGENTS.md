@@ -47,3 +47,6 @@ use the editor.
 
 - Built-in case IDs append to the existing order; never reorder reserved negative history identities. Why: saved selections must reopen the same evidence case.
 - Timeline uses one pointer/keyboard time lens spanning both recorded clocks; movement never interpolates performance. Why: interaction inspects actual finish times.
+
+- Case presentation metadata and stable writeup anchors live in cases.ts; the grouped CaseSelector keeps primary Gemma and fabricated stress-test separate. Why: model tracks grow without crowded tabs or duplicated labels.
+- TrackEvidence renders each branch's recorded JSON, reproduction command and limits at a stable anchor. Why: a branch can cite its own evidence without conflating other comparisons.

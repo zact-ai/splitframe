@@ -295,6 +295,13 @@
   background: color-mix(in oklab, var(--signal) 22%, var(--surface));
   border-inline-end: 2px solid var(--signal);
 }
+.completion-gap {
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 8px,
+    color-mix(in oklab, var(--signal) 13%, transparent) 8px 9px
+  );
+}
 .time-scrubber {
   accent-color: var(--signal);
   cursor: ew-resize;
@@ -312,4 +319,9 @@
 .article-section p {
   margin-block-start: 1rem;
   line-height: 1.8;
+}
+
+.case-menu[data-state] {
+  animation: none;
+  opacity: 1;
 }
