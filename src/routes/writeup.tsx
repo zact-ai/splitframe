@@ -90,19 +90,21 @@ function Writeup() {
             repeats per side on RTX 6000 PRO hosts.
           </p>
           <p className="text-muted-foreground">
-            A matched launch log in the supplied draft attributes approximately 20.5 s tokenization
-            + 4.3 s filtering to the baseline, versus 19.5 s for the combined map and no separate
-            filter. These explanatory stage timings are not fields in the attached comparison JSON
-            and are not the judged result.
+            A matched RTX launch log records approximately 20.5 s tokenization + 4.3 s filtering to
+            the baseline, versus 19.5 s for the combined map and no separate filter. These are stage
+            timings from the launch log, not preparation-rate measurements from result.json. The
+            repeated comparisons establish the judged gain.
           </p>
         </section>
         <section id="evidence" className="article-section">
           <h2 className="text-2xl font-medium">02 / Evidence</h2>
           <p>
-            The independent Gemma confirmation is the primary evidence. Qwen is a separate
-            supporting tokenizer workload, not a Gemma score or a separate submission. Each file
-            records passing inputs, ordered packed-batch digests, cold launches and whole-launch
-            checks. Halo compares ordered input_ids and seq_lengths.
+            This page’s primary claim is opt-gemma, supported by the independent Gemma confirmation.
+            Qwen also has its own prepared opt-hf submission branch, using the same frozen patch and
+            its own five-repeat evidence. The Qwen submission remains unpublished and has not been
+            handed in; its result is not a Gemma score. Each file records passing inputs, ordered
+            packed-batch digests, cold launches and whole-launch checks. Halo compares ordered
+            input_ids and seq_lengths.
           </p>
           <div className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[570px] text-left text-sm tabular-nums">
@@ -117,8 +119,8 @@ function Writeup() {
               </thead>
               <tbody>
                 {[
-                  { name: "Gemma confirmation", r: gemma },
-                  { name: "Qwen corroboration", r: qwen },
+                  { name: "opt-gemma · Gemma confirmation", r: gemma },
+                  { name: "opt-hf · Qwen five-repeat evidence", r: qwen },
                 ].map(({ name, r }) => {
                   const p = r.points[0];
                   if (!p) return null;
@@ -151,16 +153,32 @@ function Writeup() {
             is not a +21.28% reduction in whole-launch time.
           </p>
           <p className="text-muted-foreground">
-            The draft also reports a first Gemma five-repeat comparison of 3,297.7 → 4,018.6 rows/s,
-            +21.86%, outside 3.43% noise. That separate first-run JSON is not bundled here; the
-            attached independent confirmation is the inspectable primary result.
+            Gemma’s first-run opt-gemma manifest uses a separate five-repeat comparison: 3,297.7 →
+            4,018.6 input rows/s, 1.2186× (+21.86%), outside 3.43% noise, with whole launches of
+            46.7 → 41.4 s. The independent confirmation shown in the viewer is a different run:
+            +21.28%, with whole launches of 46.7 → 41.6 s. These runs support the same optimization
+            but must not be merged.
           </p>
+          <div className="mt-5 grid gap-3 text-sm" aria-label="Submission manifests">
+            <p>
+              <strong>opt-gemma / Gemma manifest:</strong> first-run evidence (+21.86%); independent
+              confirmation (+21.28%) is the primary evidence on this page.
+            </p>
+            <p>
+              <strong>opt-hf / Qwen manifest:</strong> separate prepared submission branch, same
+              frozen patch, its own five-repeat result (+25.33%); unpublished and not handed in.
+            </p>
+            <p className="text-muted-foreground">
+              Public manifest and Gemma first-run artifact links are not yet available. The
+              independent Gemma confirmation and Qwen result can be inspected and downloaded below.
+            </p>
+          </div>
           <div className="mt-5 flex flex-wrap gap-3">
             {["gemma", "qwen"].map((id) => (
               <Button key={id} asChild variant="instrument">
                 <a href={`/${id}-result.json`} download>
                   <Download />
-                  {id === "gemma" ? "Gemma" : "Qwen"} JSON
+                  {id === "gemma" ? "opt-gemma / Confirmation" : "opt-hf / Qwen"} JSON
                 </a>
               </Button>
             ))}
@@ -169,9 +187,10 @@ function Writeup() {
         <section id="reproduce" className="article-section">
           <h2 className="text-2xl font-medium">03 / Reproduce</h2>
           <p>
-            Use the public Halo 1.3.0 image on an RTX 6000 PRO node from the submitted checkout. The
+            Use the public Halo 1.3.0 image on an RTX 6000 PRO node from the candidate checkout. The
             baseline ignores the new opt-in variable; the same command can run on both sides. The
-            draft reports clean-checkout reproduction without a private input or HF token.
+            Clean-checkout reproduction produced matching packed-batch digests without a private
+            input or HF token.
           </p>
           <pre className="mt-5 overflow-x-auto rounded-md bg-surface-2 p-4 text-xs leading-relaxed">{`HALO_TEXT_TOKENIZE_BATCHED=1 python scripts/benchmarks/reference/compare.py measure gemma4-26b-a4b-data-processing-cpu16\n\nHALO_TEXT_TOKENIZE_BATCHED=1 python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-data-processing-cpu16 --base ${base} --repeats 5`}</pre>
           <p>
@@ -200,10 +219,10 @@ function Writeup() {
             </dl>
           ))}
           <p className="text-sm text-muted-foreground">
-            FineWeb Edu revision 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9 is supplied by the writeup
-            draft; the attached JSON pins source hashes but does not record a dataset revision. The
-            draft identifies measured code at 610d6705 and the unchanged candidate at 830fd196; the
-            Gemma confirmation file itself records 6395c87f.
+            FineWeb Edu uses revision 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9, linked in Sources
+            below. The result files record source hashes rather than a dataset revision. Measured
+            implementation code last changed at 610d6705; the unchanged frozen candidate is
+            830fd196. The Gemma confirmation file itself records 6395c87f.
           </p>
         </section>
         <section id="limits" className="article-section">
@@ -215,10 +234,10 @@ function Writeup() {
             saving.
           </p>
           <p>
-            The draft reports two H200 comparisons preserving output but remaining within timing
-            noise: no H200 gain is claimed. An earlier Gemma SFT loss experiment was slower and is
-            not part of this candidate. Exploratory two-repeat variants do not establish scored
-            gains. Those logs and H200 files are not bundled in this viewer.
+            Two H200 comparisons preserved output but remained within timing noise: no H200 gain is
+            claimed. An earlier Gemma SFT loss experiment was slower and is not part of this
+            candidate. Exploratory two-repeat variants do not establish scored gains. No H200 or
+            exploratory preview result contributes to the RTX claims above.
           </p>
           <p>
             Splitframe interprets supplied evidence; it does not rerun or independently certify
@@ -233,8 +252,8 @@ function Writeup() {
             <strong>Hugging Face Jobs RTX 6000 PRO</strong> ran correctness tests, reproduction and
             interleaved benchmark launches. <strong>Lovable</strong> built Splitframe, the
             browser-local evidence viewer; it did not produce the performance numbers. OpenAI Codex
-            assisted implementation, tests, orchestration and the supplied draft. No Hugging Face
-            Space is claimed.
+            assisted implementation, tests, orchestration and this writeup. No Hugging Face Space is
+            claimed.
           </p>
           <div className="mt-6 flex flex-wrap gap-4 text-sm">
             {[

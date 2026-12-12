@@ -3,3 +3,8 @@
 - [x] Open Gemma by default; switch cases and inspect aligned benchmark timelines locally.
 - [x] Add public Method / Evidence / Reproduce / Limits writeup and provenance/downloads.
 - [x] Verify existing tests, browser flows, mobile and reduced motion; do not publish.
+
+# Factual editorial correction
+- [x] Correct opt-gemma / prepared opt-hf labels and manifest status without inventing public links.
+- [x] Remove editorial scaffolding and distinguish Gemma first run from confirmation.
+- [x] Check changed files and synthetic 4K / 16K; keep deployment off.

@@ -30,7 +30,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Inspect independently confirmed Gemma and supporting Qwen CPU preparation evidence, ordered-output checks, and exact benchmark clocks.",
+          "Inspect opt-gemma confirmation and prepared opt-hf Qwen CPU preparation evidence, ordered-output checks, and exact benchmark clocks.",
       },
       { property: "og:title", content: "Splitframe — Real Halo preparation evidence" },
       {
@@ -428,9 +428,9 @@ function Index() {
                 onClick={() => chooseCase(id)}
               >
                 {id === "gemma"
-                  ? "Gemma / Primary"
+                  ? "Gemma / opt-gemma"
                   : id === "qwen"
-                    ? "Qwen / Supporting"
+                    ? "Qwen / opt-hf"
                     : "Synthetic / Stress-test"}
               </Button>
             ))}
@@ -444,11 +444,17 @@ function Index() {
             <p className="text-xs text-signal">
               HALO / CPU DATA PREPARATION
               {builtIn === "gemma"
-                ? " / INDEPENDENT CONFIRMATION"
+                ? " / OPT-GEMMA / INDEPENDENT CONFIRMATION"
                 : builtIn === "qwen"
-                  ? " / CORROBORATING CASE"
+                  ? " / OPT-HF / PREPARED SUBMISSION"
                   : ""}
             </p>
+            {builtIn === "qwen" && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Separate prepared opt-hf submission branch · same frozen patch · own five-repeat
+                evidence. Unpublished; not handed in. Its manifest is separate from opt-gemma.
+              </p>
+            )}
             <h1 className="mt-2 text-3xl font-medium sm:text-4xl">
               {result.modelId?.split("/").at(-1) ?? result.row}
             </h1>
