@@ -87,10 +87,12 @@
   --paper: oklch(0.145 0.003 286);
   --ink: oklch(0.975 0.002 286);
   --vermilion: oklch(0.68 0.2 25);
-  --signal: oklch(0.68 0.21 284);
+  --signal: oklch(0.76 0.13 175);
   --surface: oklch(0.2 0.004 286);
   --surface-2: oklch(0.25 0.005 286);
-  --shadow-soft: 0 24px 60px -20px oklch(0 0 0 / 70%), 0 0 0 0.5px oklch(1 0 0 / 10%), 0 1px 0 oklch(1 0 0 / 7%) inset;
+  --shadow-soft:
+    0 24px 60px -20px oklch(0 0 0 / 70%), 0 0 0 0.5px oklch(1 0 0 / 10%),
+    0 1px 0 oklch(1 0 0 / 7%) inset;
   --rule: oklch(1 0 0 / 9%);
   --grid: oklch(1 0 0 / 4.5%);
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
@@ -135,7 +137,7 @@
     --paper: oklch(0.985 0.002 286);
     --ink: oklch(0.2 0.006 286);
     --vermilion: oklch(0.56 0.21 25);
-    --signal: oklch(0.53 0.25 284);
+    --signal: oklch(0.43 0.1 175);
     --surface: oklch(1 0 0);
     --surface-2: oklch(0.955 0.003 286);
     --shadow-soft: 0 20px 50px -24px oklch(0.2 0.02 286 / 22%), 0 0 0 0.5px oklch(0 0 0 / 8%);
@@ -194,8 +196,17 @@
 }
 
 @layer base {
-  body { font-family: var(--font-sans); font-feature-settings: "cv11" 1, "ss01" 1; -webkit-font-smoothing: antialiased; letter-spacing: -0.011em; }
-  ::selection { background: color-mix(in oklab, var(--signal) 40%, transparent); }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings:
+      "cv11" 1,
+      "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: 0;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--signal) 40%, transparent);
+  }
 }
 @utility graph-paper {
   background-image:
@@ -205,11 +216,21 @@
 }
 
 @utility hatch-suspect {
-  background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--vermilion) 13%, transparent) 0 2px, transparent 2px 7px);
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--vermilion) 13%, transparent) 0 2px,
+    transparent 2px 7px
+  );
 }
 @keyframes sf-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @utility animate-sf-in {
   animation: sf-in 420ms var(--ease-apple) both;
@@ -218,8 +239,7 @@
 @utility stage-atmosphere {
   background:
     radial-gradient(60% 70% at 70% 40%, oklch(0.8 0.09 220 / 9%), transparent 70%),
-    radial-gradient(40% 60% at 15% 90%, oklch(0.72 0.14 30 / 5%), transparent 70%),
-    var(--surface);
+    radial-gradient(40% 60% at 15% 90%, oklch(0.72 0.14 30 / 5%), transparent 70%), var(--surface);
   box-shadow: var(--shadow-soft);
 }
 @utility shadow-soft {
@@ -228,7 +248,11 @@
 @utility stage-field {
   background:
     radial-gradient(50% 55% at 60% 42%, oklch(0.66 0.19 255 / 7%), transparent 70%),
-    radial-gradient(70% 60% at 50% 30%, color-mix(in oklab, var(--surface) 70%, transparent), transparent 80%);
+    radial-gradient(
+      70% 60% at 50% 30%,
+      color-mix(in oklab, var(--surface) 70%, transparent),
+      transparent 80%
+    );
   mask-image: linear-gradient(to bottom, transparent, black 12%, black 80%, transparent);
 }
 
@@ -245,11 +269,47 @@
 
 /* Focus lens behind the active sweep column: a soft raised layer, not an outline. */
 @utility lens {
-  background: linear-gradient(to bottom, color-mix(in oklab, var(--signal) 13%, var(--surface)), color-mix(in oklab, var(--signal) 4%, var(--surface)));
-  box-shadow: 0 18px 40px -22px color-mix(in oklab, var(--signal) 55%, transparent), inset 0 0 0 0.5px color-mix(in oklab, var(--signal) 30%, transparent);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--signal) 13%, var(--surface)),
+    color-mix(in oklab, var(--signal) 4%, var(--surface))
+  );
+  box-shadow:
+    0 18px 40px -22px color-mix(in oklab, var(--signal) 55%, transparent),
+    inset 0 0 0 0.5px color-mix(in oklab, var(--signal) 30%, transparent);
 }
 /* Layered instrument surface for the stage. */
 @utility surface-layer {
   background: color-mix(in oklab, var(--surface) 88%, transparent);
-  box-shadow: var(--shadow-soft), inset 0 1px 0 color-mix(in oklab, var(--ink) 5%, transparent);
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 color-mix(in oklab, var(--ink) 5%, transparent);
+}
+
+/* The two clocks are plotted bands, not decorative cards. */
+.timeline-base {
+  background: color-mix(in oklab, var(--ink) 12%, var(--surface));
+  border-inline-end: 2px solid var(--ink);
+}
+.timeline-patch {
+  background: color-mix(in oklab, var(--signal) 22%, var(--surface));
+  border-inline-end: 2px solid var(--signal);
+}
+.time-scrubber {
+  accent-color: var(--signal);
+  cursor: ew-resize;
+  height: 24px;
+}
+.time-scrubber:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.article-section {
+  scroll-margin-top: 6rem;
+  border-top: 1px solid var(--rule);
+  padding-block: 2rem;
+}
+.article-section p {
+  margin-block-start: 1rem;
+  line-height: 1.8;
 }

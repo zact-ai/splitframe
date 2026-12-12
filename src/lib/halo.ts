@@ -4,6 +4,13 @@ export type Check = {
   pass: boolean;
   messages: string[];
   numbers: { key: string; value: number }[];
+  details: string;
+};
+
+export type Launch = {
+  rate: number | null;
+  clockSeconds: number | null;
+  launchSeconds: number | null;
 };
 
 export type Point = {
@@ -22,6 +29,10 @@ export type Point = {
   basePeak: number | null;
   headPeak: number | null;
   checks: Check[] | null;
+  baseLaunchSeconds: number | null;
+  headLaunchSeconds: number | null;
+  baseLaunches: Launch[];
+  headLaunches: Launch[];
 };
 
 export type Verdict = {
@@ -41,6 +52,11 @@ export type HaloResult = {
   method: string | null;
   unit: string | null;
   modelId: string | null;
+  modelRevision: string | null;
+  cpusPinned: number[];
+  config: string | null;
+  dataHashes: { key: string; value: string }[];
+  datasetRevision: string | null;
   baseCommit: string | null;
   headCommit: string | null;
   repeats: number | null;
@@ -74,7 +90,22 @@ function parseCheck(name: string, v: unknown): Check | string {
     else if (typeof val === "string") messages.push(val);
     else if (typeof val === "number") numbers.push({ key: k, value: val });
   }
-  return { name, pass: v["pass"], messages, numbers };
+  return { name, pass: v["pass"], messages, numbers, details: JSON.stringify(v, null, 2) };
+}
+
+function parseLaunches(value: unknown): Launch[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((v: unknown) =>
+    isObj(v)
+      ? [
+          {
+            rate: num(v["input_rows_per_second"]),
+            clockSeconds: num(v["total_s"]),
+            launchSeconds: num(v["launch_seconds"]),
+          },
+        ]
+      : [],
+  );
 }
 
 export function parseResult(text: string): ParseOutcome {
@@ -86,7 +117,11 @@ export function parseResult(text: string): ParseOutcome {
   }
   if (!isObj(data)) return { ok: false, error: "Expected a JSON object at the top level." };
   const row = str(data["row"]);
-  if (!row) return { ok: false, error: 'Missing the "row" field, so this does not look like a Halo result.' };
+  if (!row)
+    return {
+      ok: false,
+      error: 'Missing the "row" field, so this does not look like a Halo result.',
+    };
   if (!Array.isArray(data["points"])) return { ok: false, error: 'Missing the "points" list.' };
   const v = data["verdict"];
   if (!isObj(v) || typeof v["pass"] !== "boolean")
@@ -100,7 +135,10 @@ export function parseResult(text: string): ParseOutcome {
     const baseFits = bool(p["base_fits"]);
     const headFits = bool(p["head_fits"]);
     if (!point || !key || baseFits === null || headFits === null)
-      return { ok: false, error: `Point ${i + 1} needs "point", "key", "base_fits" and "head_fits".` };
+      return {
+        ok: false,
+        error: `Point ${i + 1} needs "point", "key", "base_fits" and "head_fits".`,
+      };
     let checks: Check[] | null = null;
     if (isObj(p["checks"])) {
       checks = [];
@@ -111,7 +149,10 @@ export function parseResult(text: string): ParseOutcome {
       }
     }
     points.push({
-      point, key, baseFits, headFits,
+      point,
+      key,
+      baseFits,
+      headFits,
       fitProblems: strs(p["fit_problems"]),
       baseRate: num(p["base_rate"]),
       headRate: num(p["head_rate"]),
@@ -123,6 +164,10 @@ export function parseResult(text: string): ParseOutcome {
       basePeak: num(p["base_peak_allocated_gib"]),
       headPeak: num(p["head_peak_allocated_gib"]),
       checks,
+      baseLaunchSeconds: num(p["base_launch_seconds"]),
+      headLaunchSeconds: num(p["head_launch_seconds"]),
+      baseLaunches: parseLaunches(p["base_launches"]),
+      headLaunches: parseLaunches(p["head_launches"]),
     });
   }
   const meta = isObj(data["_splitframe"]) ? data["_splitframe"] : null;
@@ -137,6 +182,15 @@ export function parseResult(text: string): ParseOutcome {
       method: str(data["method"]),
       unit: str(data["unit"]),
       modelId: model ? str(model["id"]) : null,
+      modelRevision: model ? str(model["revision"]) : null,
+      cpusPinned: nums(data["cpus_pinned"]) ?? [],
+      config: str(data["config"]),
+      datasetRevision: isObj(data["dataset"]) ? str(data["dataset"]["revision"]) : null,
+      dataHashes: isObj(data["data_sha256"])
+        ? Object.entries(data["data_sha256"]).flatMap(([key, value]) =>
+            typeof value === "string" ? [{ key, value }] : [],
+          )
+        : [],
       baseCommit: str(data["base_commit"]),
       headCommit: str(data["head_commit"]),
       repeats: num(data["repeats"]),
@@ -167,7 +221,15 @@ export function rateUnit(r: HaloResult): string {
   return u ? `${u}/s` : "units/s";
 }
 
-export type Status = "check-failed" | "head-only" | "base-only" | "no-fit" | "noise" | "faster" | "slower" | "unmeasured";
+export type Status =
+  | "check-failed"
+  | "head-only"
+  | "base-only"
+  | "no-fit"
+  | "noise"
+  | "faster"
+  | "slower"
+  | "unmeasured";
 
 export const failedChecks = (p: Point): Check[] => (p.checks ?? []).filter((c) => !c.pass);
 
@@ -217,12 +279,27 @@ export function verdictSentence(r: HaloResult): string {
   const slower = pts.filter((p) => pointStatus(p) === "slower");
   const parts: string[] = [];
   const top = [...rejected].sort((a, b) => (b.speedup ?? 0) - (a.speedup ?? 0))[0];
-  if (top) parts.push(`The fastest-looking point, ${top.point} at ${top.speedup!.toFixed(2)}×, was rejected for ${failedChecks(top).map((c) => c.name).join(", ")}`);
-  if (counted.length) parts.push(`${counted.length} point${counted.length > 1 ? "s" : ""} sped up with checks passing`);
+  if (top && top.speedup !== null)
+    parts.push(
+      `The fastest-looking point, ${top.point} at ${top.speedup.toFixed(2)}×, was rejected for ${failedChecks(
+        top,
+      )
+        .map((c) => c.name)
+        .join(", ")}`,
+    );
+  if (counted.length)
+    parts.push(
+      `${counted.length} point${counted.length > 1 ? "s" : ""} sped up with checks passing`,
+    );
   if (slower.length) parts.push(`${slower.map((p) => p.point).join(", ")} got slower`);
-  if (capacity.length) parts.push(`${capacity.map((p) => p.point).join(", ")} now fit${capacity.length > 1 ? "" : "s"} only on the patch, a capacity result with no speedup`);
+  if (capacity.length)
+    parts.push(
+      `${capacity.map((p) => p.point).join(", ")} now fit${capacity.length > 1 ? "" : "s"} only on the patch, a capacity result with no speedup`,
+    );
   const lead = r.verdict.pass
-    ? r.pointsComplete === false ? "Checks passed on a partial sweep." : "The row passed."
+    ? r.pointsComplete === false
+      ? "Checks passed on a partial sweep."
+      : "The row passed."
     : "The row failed, so no speedup claim stands.";
   return parts.length ? `${lead} ${parts.join("; ")}.` : lead;
 }
@@ -230,8 +307,15 @@ export function verdictSentence(r: HaloResult): string {
 export type CompareRow = { key: string; point: string; a: Point | null; b: Point | null };
 /** Align two runs by point key, keeping the first run's order and appending points only in the second. */
 export function compareRuns(a: HaloResult, b: HaloResult): CompareRow[] {
-  const rows: CompareRow[] = a.points.map((p) => ({ key: p.key, point: p.point, a: p, b: b.points.find((q) => q.key === p.key) ?? null }));
-  for (const q of b.points) if (!rows.some((x) => x.key === q.key)) rows.push({ key: q.key, point: q.point, a: null, b: q });
+  const rows: CompareRow[] = a.points.map((p) => ({
+    key: p.key,
+    point: p.point,
+    a: p,
+    b: b.points.find((q) => q.key === p.key) ?? null,
+  }));
+  for (const q of b.points)
+    if (!rows.some((x) => x.key === q.key))
+      rows.push({ key: q.key, point: q.point, a: null, b: q });
   return rows;
 }
 
@@ -250,7 +334,9 @@ export function pointVerdict(p: Point): string {
   const x = p.speedup === null ? null : `${p.speedup.toFixed(2)}×`;
   switch (s) {
     case "check-failed":
-      return `${x ? `Looks ${x} as fast, but ` : ""}${failedChecks(p).map((c) => c.name).join(", ")} failed, so Halo rejects this point and its speed cannot support a gain.`;
+      return `${x ? `Looks ${x} as fast, but ` : ""}${failedChecks(p)
+        .map((c) => c.name)
+        .join(", ")} failed, so Halo rejects this point and its speed cannot support a gain.`;
     case "head-only":
       return "Fits on patch only. The baseline did not fit, so there is no baseline rate and no speedup — this is a capacity result.";
     case "base-only":
@@ -266,4 +352,19 @@ export function pointVerdict(p: Point): string {
     default:
       return "Halo recorded no speedup for this point.";
   }
+}
+
+/** Timeline lengths are recorded preparation clocks, never interpolated throughput. */
+export function preparationTimings(p: Point) {
+  const median = (values: (number | null)[]) => {
+    const sorted = values.filter((v): v is number => v !== null).sort((a, b) => a - b);
+    if (!sorted.length) return null;
+    const i = Math.floor(sorted.length / 2);
+    const upper = sorted[i];
+    if (upper === undefined) return null;
+    return sorted.length % 2 ? upper : ((sorted[i - 1] ?? upper) + upper) / 2;
+  };
+  const base = median(p.baseLaunches.map((l) => l.clockSeconds));
+  const patch = median(p.headLaunches.map((l) => l.clockSeconds));
+  return { base, patch, saved: base !== null && patch !== null ? base - patch : null };
 }

@@ -33,10 +33,14 @@ use the editor.
 - Halo result.json parsing and all interpretation rules (status, first failure, headline) live in src/lib/halo.ts with tests in src/test/halo.test.ts; components only render. Why: one tested source of truth for evidence semantics.
 - No backend: files are read in the browser; recent results (raw text, re-parsed on load) persist only in localStorage via src/lib/history.ts. Why: local, account-free use; user chose on-device history.
 - The bundled fixture lives in src/lib/example-result.json (copied to public/ for download); the synthetic banner is driven solely by `_splitframe.synthetic === true`. Why: the marker must survive re-import.
-- Layout: opens straight into the example viewer (no intro/home screen): row verdict strip, Sweep (components/splitframe/Sweep.tsx: connected throughput + peak-memory graphic, focus lens, slider scrubber) beside Evidence panel (Evidence.tsx); Table/Compare are view tabs. Why: user wants an investigative instrument, not a landing page.
+- Layout: opens real Gemma evidence with Timeline for preparation-clock comparisons; Sweep handles the synthetic stress-test and other result types; Table/Compare remain view tabs. Why: real evidence leads without losing fixture correctness.
 - Failed points keep their measured rates visible (muted marks with coral ring, "Rejected"), never hidden. Why: rejection is about validity, not missing data.
 - MCP: public server in src/lib/mcp/ (tools reuse halo.ts via mcp/describe.ts); browser WebMCP tools in src/hooks/use-splitframe-tools.ts reuse the page's pick/setMode. Why: no accounts or stored data, so only the synthetic example and caller-sent files are exposed.
 - Per-point verdict text (`pointVerdict`) and scrubber labels (`pointLabel`) live in halo.ts with tests. Why: same tested evidence rules.
 - Theme follows the OS via `prefers-color-scheme` overrides of the base tokens in src/styles.css; components use tokens/`var(--rule)`, never literal white/black. Why: user wants system-based theme.
-- Share links: viewer state (run=example, point key, mode, view) mirrors into the query string with history.replaceState in routes/index.tsx; only the bundled example can be reopened from a link. Why: files never leave the browser.
+- Share links: built-in case, point, mode and view mirror into the query string; uploaded files are never serialized into links. Why: public evidence is reopenable while visitor files stay local.
 - Verdict sentence (`verdictSentence`) and two-run comparison (`compareRuns`, aligned by point key) live in halo.ts; Compare view picks the second run from Recent. Why: same tested rules as the rest of the viewer.
+
+- Source JSON in src/lib is copied unchanged to public for inspection/download; cases.ts parses built-ins through halo.ts. Why: UI and downloadable evidence agree.
+- Preparation launch clocks, revisions and nested check details are parsed in halo.ts; Timeline scrubs recorded seconds and selects actual repeats, never interpolates performance. Why: interaction must not fabricate measurements.
+- The public writeup is a separate content route and distinguishes JSON evidence from statements sourced only from the draft. Why: factual attribution and reproduction remain auditable.

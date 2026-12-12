@@ -45,7 +45,10 @@ describe("verdict sentence and compare", () => {
     expect(s).toMatch(/seq 16k, batch 1 now fits only on the patch/);
   });
   it("compare aligns points by key and keeps points only in the second run", () => {
-    const b = { ...r, points: [...r.points.slice(1), { ...r.points[0]!, key: "999x1", point: "extra" }] };
+    const b = {
+      ...r,
+      points: [...r.points.slice(1), { ...r.points[0]!, key: "999x1", point: "extra" }],
+    };
     const rows = compareRuns(r, b);
     expect(rows.find((x) => x.key === "1024x1")!.b).toBeNull();
     expect(rows.at(-1)!.a).toBeNull();
@@ -63,6 +66,78 @@ describe("point verdicts", () => {
     expect(v).toMatch(/Fits on patch only/);
     expect(v).not.toMatch(/\d\.\d\d×/);
   });
-  it("1K keeps Halo's within-noise semantics", () => expect(pointVerdict(at("1024x1"))).toMatch(/1\.00×.*within timing noise/));
-  it("labels points by sequence length", () => expect(r.points.map(pointLabel)).toEqual(["1K", "2K", "4K", "8K", "16K", "32K"]));
+  it("1K keeps Halo's within-noise semantics", () =>
+    expect(pointVerdict(at("1024x1"))).toMatch(/1\.00×.*within timing noise/));
+  it("labels points by sequence length", () =>
+    expect(r.points.map(pointLabel)).toEqual(["1K", "2K", "4K", "8K", "16K", "32K"]));
+});
+
+import gemma from "@/lib/gemma-result.json";
+import qwen from "@/lib/qwen-result.json";
+import { preparationTimings, rateUnit } from "@/lib/halo";
+import { caseForHistoryId, loadCase } from "@/lib/cases";
+describe("Real CPU preparation evidence", () => {
+  it("Gemma confirmation preserves exact source rates and the +21.28% recorded gain", () => {
+    const { result } = loadCase("gemma");
+    const p = result.points[0];
+    if (!p) throw new Error("Missing Gemma point");
+    expect(p.baseRate).toBe(3282.0243526206964);
+    expect(p.headRate).toBe(3980.416351550372);
+    expect(((p.speedup ?? 0) - 1) * 100).toBeCloseTo(21.27930581538828, 10);
+    expect(p.withinNoise).toBe(false);
+    expect(p.noiseMargin).toBe(0.02233417482703843);
+    expect(result.verdict.pass).toBe(true);
+    expect(p.checks?.map((c) => [c.name, c.pass])).toEqual([
+      ["inputs", true],
+      ["batch_digests", true],
+      ["cold_launches", true],
+      ["whole_launch", true],
+    ]);
+    expect(result.synthetic).toBe(false);
+    expect(result.cpusPinned).toEqual(Array.from({ length: 16 }, (_, i) => i));
+    expect(rateUnit(result)).toBe("rows/s");
+    expect(p.basePeak).toBeNull();
+    expect(p.headPeak).toBeNull();
+  });
+  it("Qwen remains a separate supporting case with +25.33% and ordered-output checks", () => {
+    const { result } = loadCase("qwen");
+    const p = result.points[0];
+    if (!p) throw new Error("Missing Qwen point");
+    expect(result.row).toBe("qwen3-4b-data-processing-cpu16");
+    expect(p.baseRate).toBe(3693.5805569919476);
+    expect(p.headRate).toBe(4629.200999907416);
+    expect(((p.speedup ?? 0) - 1) * 100).toBeCloseTo(25.3309878714934, 10);
+    expect(p.withinNoise).toBe(false);
+    expect(p.checks?.every((c) => c.pass)).toBe(true);
+    expect(p.checks?.find((c) => c.name === "inputs")?.details).toContain("seq_lengths");
+  });
+  it("keeps benchmark clocks distinct from whole launches and retains every repeat", () => {
+    const p = loadCase("gemma").result.points[0];
+    if (!p) throw new Error("Missing Gemma point");
+    expect(preparationTimings(p)).toEqual({ base: 30.469, patch: 25.123, saved: 30.469 - 25.123 });
+    expect([p.baseLaunchSeconds, p.headLaunchSeconds]).toEqual([46.7, 41.6]);
+    expect(p.baseLaunches).toHaveLength(5);
+    expect(p.headLaunches).toHaveLength(5);
+  });
+  it("retains JSON-recorded model revisions and commits rather than substituting candidate provenance", () => {
+    const g = loadCase("gemma").result;
+    const q = loadCase("qwen").result;
+    expect(g.headCommit).toBe("6395c87f05a1afce1576f8bfe94d0be7df4b1b5f");
+    expect(q.headCommit).toBe("830fd196533bf7fa056016a16bf76f84ffa4550f");
+    expect(g.modelRevision).toBe(gemma.model.revision);
+    expect(q.modelRevision).toBe(qwen.model.revision);
+    expect(g.datasetRevision).toBeNull();
+    expect(g.dataHashes.find((h) => h.key === "text_sha256")?.value).toBe(
+      "387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5",
+    );
+  });
+});
+
+describe("Bundled recent case identity", () => {
+  it("reopens Gemma, Qwen and synthetic by reserved identity without classifying visitor uploads", () => {
+    expect(caseForHistoryId(-1)).toBe("gemma");
+    expect(caseForHistoryId(-2)).toBe("qwen");
+    expect(caseForHistoryId(-3)).toBe("example");
+    expect(caseForHistoryId(1765538100000)).toBeNull();
+  });
 });
