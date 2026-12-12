@@ -16,7 +16,7 @@ The patch batches raw-text tokenization and removes a separate corpus-wide filte
 | `opt-inkling` | Inkling 2 Small | 3,981.1 → 5,050.0 | +26.85% | 4.82% | [Result](public/inkling-result.json) |
 | `opt-meta` | Muse Glimmer 30B | 4,021.1 → 4,985.0 | +23.97% | 3.62% | [Result](public/muse-glimmer-result.json) |
 
-These are separate **prepared** optimization entries, each with its own Halo branch and manifest. The viewer is the Best use of Lovable component of the Gemma entry. The website and Halo submission branches are not yet published for judging.
+These are separate optimization entries, each with its own Halo branch and manifest. The viewer is the Best use of Lovable component of the Gemma entry. This repository contains the viewer and its source evidence JSON; the model patch and submissions belong in the [public Halo fork](https://github.com/jefftrojan/halo).
 
 ## Explore the viewer
 
@@ -32,4 +32,4 @@ bun run dev
 bun test
 ```
 
-The public demo URL will be added when the viewer is published. [Competition rules](https://github.com/whitecircle/halo/blob/competition/README.md) · [Reference benchmark protocol](https://github.com/whitecircle/halo/blob/f08583f65e4bb927f0f3d61d6d16daaa01ef7824/agent-docs/optimization/reference-benchmarks.md)
+[Open the public demo](https://halo-memory-proof.lovable.app) and [read the writeup](https://halo-memory-proof.lovable.app/writeup). [Competition rules](https://github.com/whitecircle/halo/blob/competition/README.md) · [Reference benchmark protocol](https://github.com/whitecircle/halo/blob/f08583f65e4bb927f0f3d61d6d16daaa01ef7824/agent-docs/optimization/reference-benchmarks.md)
