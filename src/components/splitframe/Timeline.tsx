@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, ScanLine } from "lucide-react";
+import { ArrowRight, Check, GripVertical, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { preparationTimings, pointVerdict, type Point } from "@/lib/halo";
 
@@ -41,11 +41,58 @@ export function Timeline({ p }: { p: Point }) {
           <p className="mt-1 text-3xl font-medium text-signal sm:text-4xl">{number(patchRate)}</p>
         </div>
       </div>
-      <div className="relative mt-4 pb-3 sm:mt-8" data-testid="timelines">
+      <p className="mt-5 text-xs text-signal">
+        Drag the handle across both clocks to discover when the patch finishes.
+      </p>
+      <div
+        className="relative mt-7 pb-3 touch-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
+        data-testid="timelines"
+        role="slider"
+        tabIndex={0}
+        aria-label="Benchmark time lens"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={lens}
+        aria-valuetext={`${number(time)} seconds; baseline ${base !== null && time >= base ? "finished" : "preparing"}, patch ${patch !== null && time >= patch ? "finished" : "preparing"}`}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const bounds = e.currentTarget.getBoundingClientRect();
+          setLens(Math.max(0, Math.min(100, ((e.clientX - bounds.left) / bounds.width) * 100)));
+          e.currentTarget.focus();
+        }}
+        onPointerMove={(e) => {
+          if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          const bounds = e.currentTarget.getBoundingClientRect();
+          setLens(Math.max(0, Math.min(100, ((e.clientX - bounds.left) / bounds.width) * 100)));
+        }}
+        onPointerUp={(e) => e.currentTarget.releasePointerCapture(e.pointerId)}
+        onKeyDown={(e) => {
+          const delta =
+            e.key === "ArrowRight" || e.key === "ArrowUp"
+              ? 1
+              : e.key === "ArrowLeft" || e.key === "ArrowDown"
+                ? -1
+                : 0;
+          if (delta || e.key === "Home" || e.key === "End") {
+            e.preventDefault();
+            setLens((v) =>
+              e.key === "Home" ? 0 : e.key === "End" ? 100 : Math.max(0, Math.min(100, v + delta)),
+            );
+          }
+        }}
+      >
         <div
           className="pointer-events-none absolute inset-y-0 z-10 w-px bg-signal/60"
           style={{ left: `${lens}%` }}
         >
+          <span
+            className="absolute top-7 bottom-8 -translate-x-1/2 w-7 rounded-full border border-signal/50 bg-signal/10 flex items-center justify-center"
+            aria-hidden="true"
+          >
+            <span className="rounded-full bg-background p-1 text-signal shadow-sm">
+              <GripVertical className="size-4" />
+            </span>
+          </span>
           <span className="absolute -top-5 -translate-x-1/2 whitespace-nowrap rounded bg-background px-1 text-[10px] tabular-nums text-signal">
             {number(time)} s
           </span>
@@ -61,7 +108,7 @@ export function Timeline({ p }: { p: Point }) {
               </span>
               <span className="tabular-nums">{number(side.seconds, 3)} s</span>
             </div>
-            <div className="relative h-10 bg-foreground sm:h-14/[0.035]">
+            <div className="relative h-10 bg-foreground/[0.035] sm:h-14">
               <div
                 className={`absolute inset-y-0 left-0 transition-[width] duration-500 motion-reduce:transition-none ${side.signal ? "timeline-patch" : "timeline-base"}`}
                 style={{ width: `${((side.seconds ?? 0) / max) * 100}%` }}
@@ -91,17 +138,6 @@ export function Timeline({ p }: { p: Point }) {
           <span>0 s · aligned start</span>
           <span>{number(max)} s</span>
         </div>
-        <input
-          type="range"
-          min="0"
-          max="100"
-          step="1"
-          value={lens}
-          onChange={(e) => setLens(Number(e.target.value))}
-          aria-label="Benchmark time lens"
-          aria-valuetext={`${number(time)} seconds; baseline ${base !== null && time >= base ? "finished" : "preparing"}, patch ${patch !== null && time >= patch ? "finished" : "preparing"}`}
-          className="time-scrubber mt-4 w-full"
-        />
       </div>
       <div
         className="mt-2 flex flex-wrap items-center gap-1.5"

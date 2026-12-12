@@ -43,4 +43,7 @@ use the editor.
 
 - Source JSON in src/lib is copied unchanged to public for inspection/download; cases.ts parses built-ins through halo.ts. Why: UI and downloadable evidence agree.
 - Preparation launch clocks, revisions and nested check details are parsed in halo.ts; Timeline scrubs recorded seconds and selects actual repeats, never interpolates performance. Why: interaction must not fabricate measurements.
-- The public writeup is a separate content route and distinguishes JSON evidence from statements sourced only from the draft. Why: factual attribution and reproduction remain auditable.
+- The public writeup is a separate content route and distinguishes JSON evidence from separately attributed launch logs. Why: factual attribution and reproduction remain auditable.
+
+- Built-in case IDs append to the existing order; never reorder reserved negative history identities. Why: saved selections must reopen the same evidence case.
+- Timeline uses one pointer/keyboard time lens spanning both recorded clocks; movement never interpolates performance. Why: interaction inspects actual finish times.

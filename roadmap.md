@@ -8,3 +8,8 @@
 - [x] Correct opt-gemma / prepared opt-hf labels and manifest status without inventing public links.
 - [x] Remove editorial scaffolding and distinguish Gemma first run from confirmation.
 - [x] Check changed files and synthetic 4K / 16K; keep deployment off.
+
+# Additional evidence and source provenance
+- [x] Bundle Gemma first run and GPT-OSS as separately labeled real cases; update writeup and downloads.
+- [x] Make the time lens visibly draggable across both clocks; verify tests and preview.
+- [ ] Connect and exercise opt-in Firecrawl source provenance — waiting for a managed Firecrawl connection.

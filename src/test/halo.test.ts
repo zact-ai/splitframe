@@ -141,3 +141,51 @@ describe("Bundled recent case identity", () => {
     expect(caseForHistoryId(1765538100000)).toBeNull();
   });
 });
+
+describe("Additional official evidence", () => {
+  it("keeps the first Gemma opt-gemma run separate from confirmation", () => {
+    const r = loadCase("gemma-first").result;
+    const p = r.points[0]!;
+    expect(p.baseRate).toBe(3297.717979158422);
+    expect(p.headRate).toBe(4018.6465198521137);
+    expect(p.speedup).toBe(1.218614370679955);
+    expect(p.noiseMargin).toBe(0.03426369900142979);
+    expect(p.withinNoise).toBe(false);
+    expect([p.baseLaunchSeconds, p.headLaunchSeconds]).toEqual([46.7, 41.4]);
+    expect(r.headCommit).toBe("610d6705ee5f8b14a00096b2dfc84ce600a54069");
+    expect(r.modelRevision).toBe("4d7ae4984b7db7de8f8457170b3f1a419ee76d52");
+    expect(r.repeats).toBe(5);
+    expect(r.verdict.pass).toBe(true);
+    expect(p.checks?.every((c) => c.pass)).toBe(true);
+    expect(r.synthetic).toBe(false);
+  });
+  it("preserves GPT-OSS exact rates, outside-noise gain and passing checks", () => {
+    const r = loadCase("gpt-oss").result;
+    const p = r.points[0]!;
+    expect(r.modelId).toBe("openai/gpt-oss-20b");
+    expect(r.modelRevision).toBe("6cee5e81ee83917806bbde320786a8fb61efebee");
+    expect(p.baseRate).toBe(4015.2579803252356);
+    expect(p.headRate).toBe(5078.720162519045);
+    expect(p.speedup).toBe(1.2648552564753681);
+    expect(p.noiseMargin).toBe(0.027854620499191414);
+    expect(p.withinNoise).toBe(false);
+    expect(r.verdict.pass).toBe(true);
+    expect(p.checks?.map((c) => [c.name, c.pass])).toEqual([
+      ["inputs", true],
+      ["batch_digests", true],
+      ["cold_launches", true],
+      ["whole_launch", true],
+    ]);
+    expect(p.baseLaunches).toHaveLength(5);
+    expect(p.headLaunches).toHaveLength(5);
+    expect([p.baseLaunchSeconds, p.headLaunchSeconds]).toEqual([40, 34.8]);
+    expect(r.headCommit).toBe("830fd196533bf7fa056016a16bf76f84ffa4550f");
+    expect(r.synthetic).toBe(false);
+  });
+  it("appends new history identities without changing earlier cases", () => {
+    expect(caseForHistoryId(-4)).toBe("gemma-first");
+    expect(caseForHistoryId(-5)).toBe("gpt-oss");
+    expect(loadCase("gemma-first").name).toBe("gemma-first-result.json");
+    expect(loadCase("gpt-oss").name).toBe("gpt-oss-result.json");
+  });
+});

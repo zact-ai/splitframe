@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Download, ExternalLink } from "lucide-react";
-import { loadCase } from "@/lib/cases";
+import { caseLabels, loadCase, type CaseId } from "@/lib/cases";
 import { preparationTimings } from "@/lib/halo";
 import { Button } from "@/components/ui/button";
 
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/writeup")({
       {
         name: "description",
         content:
-          "Method, measured Gemma and Qwen evidence, reproduction and limits of the Halo CPU preparation optimization.",
+          "Method, measured Gemma, Qwen and GPT-OSS evidence, reproduction and limits of the Halo CPU preparation optimization.",
       },
       { property: "og:title", content: "Splitframe — One map pass for packed-text preparation" },
       {
@@ -30,6 +30,9 @@ const base = "f08583f65e4bb927f0f3d61d6d16daaa01ef7824";
 function Writeup() {
   const gemma = loadCase("gemma").result;
   const qwen = loadCase("qwen").result;
+  const gemmaFirst = loadCase("gemma-first").result;
+  const gptOss = loadCase("gpt-oss").result;
+  const realCases: CaseId[] = ["gemma", "gemma-first", "qwen", "gpt-oss"];
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl">
@@ -102,9 +105,11 @@ function Writeup() {
             This page’s primary claim is opt-gemma, supported by the independent Gemma confirmation.
             Qwen also has its own prepared opt-hf submission branch, using the same frozen patch and
             its own five-repeat evidence. The Qwen submission remains unpublished and has not been
-            handed in; its result is not a Gemma score. Each file records passing inputs, ordered
-            packed-batch digests, cold launches and whole-launch checks. Halo compares ordered
-            input_ids and seq_lengths.
+            handed in; its result is not a Gemma score. GPT-OSS 20B also has a prepared separate
+            opt-gpt-oss branch and its own five-repeat evidence; it has not been submitted. These
+            additional cases are available in this unpublished viewer, not claimed as public
+            submissions. Each file records passing inputs, ordered packed-batch digests, cold
+            launches and whole-launch checks. Halo compares ordered input_ids and seq_lengths.
           </p>
           <div className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[570px] text-left text-sm tabular-nums">
@@ -120,7 +125,9 @@ function Writeup() {
               <tbody>
                 {[
                   { name: "opt-gemma · Gemma confirmation", r: gemma },
+                  { name: "opt-gemma · Gemma first official run", r: gemmaFirst },
                   { name: "opt-hf · Qwen five-repeat evidence", r: qwen },
+                  { name: "opt-gpt-oss · GPT-OSS 20B five-repeat evidence", r: gptOss },
                 ].map(({ name, r }) => {
                   const p = r.points[0];
                   if (!p) return null;
@@ -169,16 +176,20 @@ function Writeup() {
               frozen patch, its own five-repeat result (+25.33%); unpublished and not handed in.
             </p>
             <p className="text-muted-foreground">
-              Public manifest and Gemma first-run artifact links are not yet available. The
-              independent Gemma confirmation and Qwen result can be inspected and downloaded below.
+              Submission manifests remain separate and have no public links yet. Both Gemma runs,
+              Qwen and GPT-OSS results can be inspected in the viewer and downloaded below.
             </p>
           </div>
+          <p className="text-sm">
+            <strong>opt-gpt-oss / GPT-OSS manifest:</strong> separate prepared branch, same frozen
+            patch, its own five-repeat evidence; not yet submitted.
+          </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            {["gemma", "qwen"].map((id) => (
+            {realCases.map((id) => (
               <Button key={id} asChild variant="instrument">
                 <a href={`/${id}-result.json`} download>
                   <Download />
-                  {id === "gemma" ? "opt-gemma / Confirmation" : "opt-hf / Qwen"} JSON
+                  {caseLabels[id]} JSON
                 </a>
               </Button>
             ))}
@@ -194,35 +205,44 @@ function Writeup() {
           </p>
           <pre className="mt-5 overflow-x-auto rounded-md bg-surface-2 p-4 text-xs leading-relaxed">{`HALO_TEXT_TOKENIZE_BATCHED=1 python scripts/benchmarks/reference/compare.py measure gemma4-26b-a4b-data-processing-cpu16\n\nHALO_TEXT_TOKENIZE_BATCHED=1 python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-data-processing-cpu16 --base ${base} --repeats 5`}</pre>
           <p>
-            For Qwen, use the separate qwen3-4b-data-processing-cpu16 row. Recorded source commits
-            are preserved below; they are not silently replaced by the current candidate commit.
+            For Qwen, use qwen3-4b-data-processing-cpu16; for GPT-OSS, use
+            gpt-oss-20b-data-processing-cpu16. Each belongs to its own entry. Recorded source
+            commits are preserved below; they are not silently replaced by the current candidate
+            commit.
           </p>
-          {[gemma, qwen].map((r) => (
-            <dl
-              key={r.row}
-              className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-xs"
-            >
-              <dt className="text-muted-foreground">Model</dt>
-              <dd className="break-all">{r.modelId}</dd>
-              <dt className="text-muted-foreground">Revision</dt>
-              <dd className="break-all">{r.modelRevision}</dd>
-              <dt className="text-muted-foreground">Base commit</dt>
-              <dd className="break-all">{r.baseCommit}</dd>
-              <dt className="text-muted-foreground">Recorded patch</dt>
-              <dd className="break-all">{r.headCommit}</dd>
-              {r.dataHashes.map((h) => (
-                <div key={h.key} className="contents">
-                  <dt className="text-muted-foreground">{h.key}</dt>
-                  <dd className="break-all">{h.value}</dd>
-                </div>
-              ))}
-            </dl>
-          ))}
+          {realCases.map((id) => {
+            const r = loadCase(id).result;
+            return (
+              <dl
+                key={id}
+                className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-xs"
+              >
+                <dt className="text-muted-foreground">Evidence case</dt>
+                <dd>{caseLabels[id]}</dd>
+                <dt className="text-muted-foreground">Model</dt>
+                <dd className="break-all">{r.modelId}</dd>
+                <dt className="text-muted-foreground">Revision</dt>
+                <dd className="break-all">{r.modelRevision}</dd>
+                <dt className="text-muted-foreground">Base commit</dt>
+                <dd className="break-all">{r.baseCommit}</dd>
+                <dt className="text-muted-foreground">Recorded patch</dt>
+                <dd className="break-all">{r.headCommit}</dd>
+                {r.dataHashes.map((h) => (
+                  <div key={h.key} className="contents">
+                    <dt className="text-muted-foreground">{h.key}</dt>
+                    <dd className="break-all">{h.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            );
+          })}
           <p className="text-sm text-muted-foreground">
             FineWeb Edu uses revision 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9, linked in Sources
             below. The result files record source hashes rather than a dataset revision. Measured
             implementation code last changed at 610d6705; the unchanged frozen candidate is
-            830fd196. The Gemma confirmation file itself records 6395c87f.
+            830fd196. The Gemma confirmation records 6395c87f; the first official Gemma run records
+            610d6705. Qwen and GPT-OSS each record 830fd196. Exact full commits and model revisions
+            above come from each result JSON.
           </p>
         </section>
         <section id="limits" className="article-section">
@@ -271,6 +291,10 @@ function Writeup() {
               [
                 "Gemma tokenizer · Apache-2.0",
                 `https://huggingface.co/google/gemma-4-26B-A4B-it/tree/${gemma.modelRevision}`,
+              ],
+              [
+                "GPT-OSS tokenizer",
+                `https://huggingface.co/openai/gpt-oss-20b/tree/${gptOss.modelRevision}`,
               ],
               [
                 "Qwen tokenizer",

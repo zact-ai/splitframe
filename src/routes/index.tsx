@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clearSaved, loadSaved, save, type HistoryEntry } from "@/lib/history";
-import { caseForHistoryId, caseIds, loadCase, type CaseId } from "@/lib/cases";
+import { caseForHistoryId, caseIds, caseLabels, loadCase, type CaseId } from "@/lib/cases";
 import { Button } from "@/components/ui/button";
 import { Timeline } from "@/components/splitframe/Timeline";
 import { Download, FileJson, Upload, ArrowUpRight } from "lucide-react";
@@ -30,13 +30,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Inspect opt-gemma confirmation and prepared opt-hf Qwen CPU preparation evidence, ordered-output checks, and exact benchmark clocks.",
+          "Inspect both opt-gemma runs, prepared opt-hf Qwen and opt-gpt-oss GPT-OSS CPU preparation evidence, ordered-output checks, and exact benchmark clocks.",
       },
       { property: "og:title", content: "Splitframe — Real Halo preparation evidence" },
       {
         property: "og:description",
         content:
-          "Real Gemma and Qwen CPU preparation results with aligned clocks and preserved ordered-output checks.",
+          "Real Gemma, Qwen and GPT-OSS CPU preparation results with aligned clocks and preserved ordered-output checks.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -427,11 +427,7 @@ function Index() {
                 aria-pressed={builtIn === id}
                 onClick={() => chooseCase(id)}
               >
-                {id === "gemma"
-                  ? "Gemma / opt-gemma"
-                  : id === "qwen"
-                    ? "Qwen / opt-hf"
-                    : "Synthetic / Stress-test"}
+                {caseLabels[id]}
               </Button>
             ))}
           </div>
@@ -445,14 +441,19 @@ function Index() {
               HALO / CPU DATA PREPARATION
               {builtIn === "gemma"
                 ? " / OPT-GEMMA / INDEPENDENT CONFIRMATION"
-                : builtIn === "qwen"
-                  ? " / OPT-HF / PREPARED SUBMISSION"
-                  : ""}
+                : builtIn === "gemma-first"
+                  ? " / OPT-GEMMA / FIRST OFFICIAL RUN"
+                  : builtIn === "gpt-oss"
+                    ? " / OPT-GPT-OSS / PREPARED SUBMISSION"
+                    : builtIn === "qwen"
+                      ? " / OPT-HF / PREPARED SUBMISSION"
+                      : ""}
             </p>
-            {builtIn === "qwen" && (
+            {(builtIn === "qwen" || builtIn === "gpt-oss") && (
               <p className="mt-2 text-xs text-muted-foreground">
-                Separate prepared opt-hf submission branch · same frozen patch · own five-repeat
-                evidence. Unpublished; not handed in. Its manifest is separate from opt-gemma.
+                Separate prepared {builtIn === "qwen" ? "opt-hf" : "opt-gpt-oss"} submission branch
+                · same frozen patch · own five-repeat evidence. Unpublished; not handed in. Its
+                manifest is separate from opt-gemma.
               </p>
             )}
             <h1 className="mt-2 text-3xl font-medium sm:text-4xl">
@@ -460,7 +461,7 @@ function Index() {
             </h1>
             <p className="mt-3 text-sm text-muted-foreground">
               Packed raw-text preparation · {result.cpusPinned.length || "Unrecorded"} pinned CPUs
-              {builtIn === "gemma" || builtIn === "qwen"
+              {builtIn && builtIn !== "example"
                 ? " · RTX 6000 PRO host class (Hugging Face Jobs)"
                 : ""}
             </p>
@@ -681,7 +682,9 @@ function Index() {
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-xs">
             {(
               [
-                ["Gemma JSON", "/gemma-result.json"],
+                ["Gemma confirmation JSON", "/gemma-result.json"],
+                ["Gemma first official run JSON", "/gemma-first-result.json"],
+                ["GPT-OSS 20B JSON", "/gpt-oss-result.json"],
                 ["Qwen JSON", "/qwen-result.json"],
                 ["Synthetic stress-test JSON", "/example-result.json"],
                 ["Benchmark protocol", LINKS.protocol],
