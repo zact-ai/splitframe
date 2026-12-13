@@ -27,7 +27,7 @@ export function DataTable({ result, unit, active, onPick }: { result: HaloResult
         </thead>
         <tbody>
           {result.points.map((p, i) => (
-            <tr key={p.key} id={`sf-row-${String(i)}`} tabIndex={i === active ? 0 : -1} aria-selected={i === active}
+            <tr key={p.key} id={`sf-row-${String(i)}`} data-tour={p.key === "16384x1" ? "fit-only" : undefined} tabIndex={i === active ? 0 : -1} aria-selected={i === active}
               onClick={() => onPick(i)}
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown") { e.preventDefault(); move(i + 1); }

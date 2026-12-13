@@ -404,6 +404,7 @@ export function MechanismStory({
               className="mt-2.5 flex flex-wrap gap-2"
               role="group"
               aria-label="Predict retained order"
+              data-tour="prediction"
             >
               <Button
                 type="button"
@@ -474,7 +475,7 @@ export function MechanismStory({
               <p className="press-illustrative">Illustrative mechanism — not benchmark timing</p>
             </div>
             <Button asChild variant="instrument" size="sm" className="press-audit rounded-full">
-              <a href="#evidence" onClick={onAudit}>
+              <a href="#evidence" onClick={onAudit} data-tour="audit">
                 Audit measurement <ArrowDown />
               </a>
             </Button>
@@ -593,6 +594,7 @@ export function MechanismStory({
                 type="button"
                 variant="signal"
                 aria-label="Next step"
+                data-tour="lever"
                 onClick={() => move(step + 1)}
                 disabled={!unlocked || routeComplete}
                 className="press-lever-button"
@@ -608,6 +610,7 @@ export function MechanismStory({
                   type="button"
                   variant="signal"
                   onClick={() => changePath(otherPath)}
+                  data-tour="next-route"
                   className="press-next-route"
                 >
                   Run {otherPath} route <ArrowRight />

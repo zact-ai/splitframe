@@ -14,7 +14,7 @@ import { CaseSelector } from "@/components/splitframe/CaseSelector";
 import { MechanismStory } from "@/components/splitframe/MechanismStory";
 import { Button } from "@/components/ui/button";
 import { Timeline } from "@/components/splitframe/Timeline";
-import { Download, FileJson, Upload, ArrowUpRight } from "lucide-react";
+import { Download, FileJson, Upload, ArrowUpRight, CircleHelp } from "lucide-react";
 import {
   failedChecks,
   firstFailureIndex,
@@ -29,6 +29,7 @@ import type { Mode } from "@/components/splitframe/Plot";
 import { summary } from "@/components/splitframe/Inspector";
 import { Sweep } from "@/components/splitframe/Sweep";
 import { Evidence } from "@/components/splitframe/Evidence";
+import { GuidedTour, type TourStep } from "@/components/splitframe/GuidedTour";
 import { DataTable } from "@/components/splitframe/Table";
 import { Compare } from "@/components/splitframe/Compare";
 import { useSplitframeTools } from "@/hooks/use-splitframe-tools";
@@ -106,6 +107,8 @@ function Index() {
   const [recentOpen, setRecentOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [announce, setAnnounce] = useState("");
+  const [tourStep, setTourStep] = useState<TourStep | null>(null);
+  const [tourResetKey, setTourResetKey] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const loaded = useRef(false);
 
@@ -145,6 +148,11 @@ function Index() {
   useEffect(() => {
     if (loaded.current) save(history);
   }, [history]);
+  useEffect(() => {
+    if (ready && !window.localStorage.getItem("splitframe-tour-seen-v1")) {
+      setTourStep("welcome");
+    }
+  }, [ready]);
   useEffect(() => {
     if (!ready) return;
     const q = new URLSearchParams();
@@ -214,6 +222,17 @@ function Index() {
     accept(c.result, c.name, false, c.text);
     setBuiltIn(id);
     setView("sweep");
+  };
+  const beginTour = () => {
+    window.localStorage.setItem("splitframe-tour-seen-v1", "1");
+    chooseCase("gemma-first");
+    setTourResetKey((key) => key + 1);
+    setShowJson(false);
+    setTourStep("prediction");
+  };
+  const closeTour = () => {
+    window.localStorage.setItem("splitframe-tour-seen-v1", "1");
+    setTourStep(null);
   };
   const readFile = async (file: File) => {
     try {
@@ -321,6 +340,16 @@ function Index() {
             </Link>
           </nav>
           <div className="flex items-center justify-end gap-1 sm:gap-2">
+            <Button
+              variant="instrument"
+              type="button"
+              onClick={() => setTourStep("welcome")}
+              aria-label="Start guided tour"
+              className="guided-tour-launch rounded-full px-2 py-1.5 text-[13px] text-muted-foreground hover:text-foreground"
+            >
+              <CircleHelp className="size-4" />
+              <span className="hidden sm:inline">Guide</span>
+            </Button>
             <div className="relative">
               <Button
                 variant="instrument"
@@ -450,7 +479,9 @@ function Index() {
         )}
 
         <div className="mt-3 flex flex-nowrap items-center justify-between gap-2 sm:mt-4">
-          <CaseSelector value={builtIn} onChange={chooseCase} />
+          <div data-tour="case-picker">
+            <CaseSelector value={builtIn} onChange={chooseCase} />
+          </div>
           <Link
             to="/writeup"
             hash={builtIn === "example" ? "limits" : builtIn ? caseAnchor(builtIn) : "evidence"}
@@ -462,7 +493,7 @@ function Index() {
         </div>
         {storyCase ? (
           <MechanismStory
-            key={storyCase}
+            key={`${storyCase}-${tourResetKey}`}
             caseId={storyCase}
             result={result}
             onAudit={() => setView("sweep")}
@@ -551,6 +582,7 @@ function Index() {
                 variant="instrument"
                 type="button"
                 onClick={() => showFailure(ff)}
+                data-tour="first-failure"
                 className="rounded-full bg-accent/10 px-3 py-1.5 text-[13px] font-medium text-accent ring-1 ring-accent/25 hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-ring"
               >
                 Inspect first failure
@@ -563,6 +595,7 @@ function Index() {
                   key={v}
                   type="button"
                   aria-pressed={view === v}
+                  data-tour={v === "table" ? "table" : undefined}
                   onClick={() => {
                     setView(v);
                     setAnnounce(`${v} view. Selection kept.`);
@@ -675,6 +708,7 @@ function Index() {
                 variant="instrument"
                 size="sm"
                 aria-expanded={showJson}
+                data-tour="sources"
                 onClick={() => setShowJson((s) => !s)}
               >
                 <FileJson />
@@ -756,6 +790,13 @@ function Index() {
           </p>
         </section>
       </main>
+      <GuidedTour
+        step={tourStep}
+        setStep={setTourStep}
+        caseId={builtIn}
+        onBegin={beginTour}
+        onClose={closeTour}
+      />
     </div>
   );
 }

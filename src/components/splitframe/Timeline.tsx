@@ -51,6 +51,7 @@ export function Timeline({ p }: { p: Point }) {
       <div
         className="relative mt-7 pb-3 touch-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
         data-testid="timelines"
+        data-tour="lens"
         role="slider"
         tabIndex={0}
         aria-label="Benchmark time lens"

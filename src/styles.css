@@ -1977,3 +1977,137 @@ p[data-testid="verdict-sentence"]::before {
     transform: none;
   }
 }
+
+/* Visitor field guide: non-blocking spotlight around the real control. */
+.guided-tour-spotlight {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  border: 3px solid var(--press-mint);
+  border-radius: 0.8rem;
+  box-shadow:
+    0 0 0 100vmax oklch(0.12 0.025 260 / 64%),
+    0 0 0 7px oklch(0.82 0.14 165 / 22%),
+    0 0 2rem oklch(0.82 0.14 165 / 40%);
+  transition: left 220ms var(--ease-apple), top 220ms var(--ease-apple), width 220ms var(--ease-apple), height 220ms var(--ease-apple);
+}
+.guided-tour-spotlight::after {
+  content: "CLICK HERE ↓";
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.4rem);
+  border-radius: 0.3rem;
+  background: var(--press-mint);
+  color: var(--press-midnight);
+  padding: 0.3rem 0.45rem;
+  font-size: 0.58rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.guided-tour-card {
+  color-scheme: light;
+  --background: var(--press-paper);
+  --foreground: var(--press-midnight);
+  --muted-foreground: oklch(0.44 0.025 260);
+  --signal: oklch(0.43 0.11 170);
+  --signal-foreground: var(--press-paper);
+  --border: oklch(0.19 0.035 260 / 22%);
+  --ring: oklch(0.43 0.11 170);
+  position: fixed;
+  z-index: 70;
+  right: 1rem;
+  bottom: 1rem;
+  width: min(23rem, calc(100vw - 2rem));
+  border: 1px solid oklch(0.19 0.035 260 / 28%);
+  border-radius: 1rem;
+  background: var(--press-paper);
+  color: var(--press-midnight);
+  padding: 1rem 1.1rem 1.1rem;
+  box-shadow: 0 1.4rem 3rem oklch(0.08 0.025 260 / 40%);
+}
+.guided-tour-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.33rem;
+  border-radius: 1rem 1rem 0 0;
+  background: repeating-linear-gradient(90deg, var(--press-vermilion) 0 2rem, var(--press-midnight) 2rem 4rem, var(--press-mint) 4rem 6rem);
+}
+.guided-tour-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: oklch(0.43 0.11 170);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.guided-tour-topline button {
+  flex: none;
+  padding: 0.15rem;
+  color: var(--press-midnight);
+}
+.guided-tour-count {
+  margin-top: 0.55rem;
+  color: oklch(0.56 0.19 28);
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.guided-tour-card h2 {
+  margin-top: 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.guided-tour-copy {
+  margin-top: 0.55rem;
+  color: oklch(0.35 0.025 260);
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+.guided-tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.8rem;
+  border-top: 1px dashed oklch(0.19 0.035 260 / 24%);
+  padding-top: 0.7rem;
+}
+.guided-tour-actions button {
+  border-radius: 0.45rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.75rem;
+}
+.guided-tour-instruction {
+  color: oklch(0.43 0.11 170);
+  font-size: 0.67rem;
+  font-weight: 700;
+}
+@media (max-width: 639px) {
+  .guided-tour-card {
+    bottom: 0.65rem;
+    right: 0.65rem;
+    width: calc(100vw - 1.3rem);
+    padding: 0.85rem;
+  }
+  .guided-tour-card h2 {
+    font-size: 1.3rem;
+  }
+  .guided-tour-copy {
+    font-size: 0.76rem;
+  }
+  .guided-tour-spotlight::after {
+    font-size: 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guided-tour-spotlight {
+    transition: none;
+  }
+}
