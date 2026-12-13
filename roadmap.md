@@ -36,3 +36,8 @@
 - [x] Add an original, step-driven illustrative document-stream mechanism with a separate measured reveal.
 - [x] Preserve evidence, history, synthetic verdicts and writeup anchors; verify keyboard and 375px layout.
 - [x] Run tests, build and lint; commit the preview revision without publishing. Full-repo lint retains unrelated pre-existing formatting errors.
+
+# Participatory mechanism challenge
+
+- [x] Add retained-order prediction, require both routes, and reveal the answer plus sourced measurement only after completion.
+- [x] Verify responsive motion, keyboard completion/replay, synthetic safeguards and 375px layout; do not publish.

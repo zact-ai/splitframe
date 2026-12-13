@@ -322,6 +322,16 @@
 }
 
 /* Entry teaching instrument: flat editorial surfaces, with motion caused only by visitor input. */
+.prediction-prompt {
+  background: color-mix(in oklab, var(--signal) 6%, var(--surface));
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--signal) 22%, transparent);
+}
+@keyframes doc-arrive {
+  from {
+    opacity: 0.25;
+    transform: translateX(-0.7rem) translateY(0.2rem) rotate(-1.5deg);
+  }
+}
 .mechanism-canvas {
   background: color-mix(in oklab, var(--surface) 82%, transparent);
   box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--ink) 8%, transparent);
@@ -365,6 +375,10 @@
 }
 .mechanism-lane {
   min-width: 0;
+}
+.mechanism-lane.is-active .doc-strip {
+  animation: doc-arrive 420ms var(--ease-apple) both;
+  animation-delay: var(--doc-delay);
 }
 .doc-stream {
   display: grid;
@@ -468,8 +482,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .mechanism-lane.is-active .doc-strip,
   .doc-strip,
   .traversal {
+    animation: none;
     transition: none;
   }
 }

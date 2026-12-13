@@ -10,54 +10,79 @@ function renderStory() {
   return onAudit;
 }
 
-describe("illustrative preparation mechanism", () => {
-  it("steps through two baseline traversals before producing the retained order", () => {
+function finishBaselineWithKeyboard() {
+  const slider = screen.getByRole("slider", { name: "Step through the preparation path" });
+  fireEvent.keyDown(slider, { key: "End" });
+  fireEvent.click(screen.getByRole("button", { name: "Run patch route" }));
+  fireEvent.keyDown(slider, { key: "End" });
+}
+
+describe("participatory illustrative preparation challenge", () => {
+  it("requires a prediction and both routes before revealing the answer and measurement", () => {
     renderStory();
     const mechanism = screen.getByTestId("mechanism");
     const output = screen.getByTestId("mechanism-output");
-    expect(mechanism).toHaveAttribute("data-step", "0");
+    const next = screen.getByRole("button", { name: "Next step" });
+    expect(next).toBeDisabled();
+    expect(mechanism).toHaveAttribute("data-prediction", "none");
     expect(output).toHaveAttribute("data-state", "waiting");
 
-    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+    fireEvent.click(screen.getByRole("button", { name: "The order stays the same" }));
+    expect(next).toBeEnabled();
+    fireEvent.click(next);
     expect(mechanism).toHaveAttribute("data-step", "1");
-    expect(output).toHaveAttribute("data-state", "waiting");
-    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
-    expect(mechanism).toHaveAttribute("data-step", "2");
-    expect(screen.queryByTestId("measured-reveal")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
-
-    expect(output).toHaveAttribute("data-state", "complete");
+    fireEvent.click(next);
+    fireEvent.click(next);
     expect(output).toHaveAttribute("data-order", "A,B,D,E,G,H");
-    expect(screen.getByTestId("measured-reveal")).toBeVisible();
-  });
+    expect(mechanism).toHaveAttribute("data-baseline-complete", "true");
+    expect(mechanism).toHaveAttribute("data-patch-complete", "false");
+    expect(screen.queryByTestId("prediction-result")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("measured-reveal")).not.toBeInTheDocument();
 
-  it("maps baseline filtering to the patch's combined pass and preserves output", () => {
-    renderStory();
-    const mechanism = screen.getByTestId("mechanism");
-    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
-    fireEvent.click(screen.getByRole("button", { name: "Patch" }));
-
+    fireEvent.click(screen.getByRole("button", { name: "Run patch route" }));
     expect(mechanism).toHaveAttribute("data-mode", "patch");
-    expect(mechanism).toHaveAttribute("data-step", "1");
+    expect(mechanism).toHaveAttribute("data-step", "0");
     const slider = screen.getByRole("slider", { name: "Step through the preparation path" });
     expect(slider).toHaveAttribute("max", "2");
     fireEvent.keyDown(slider, { key: "End" });
-    expect(screen.getByTestId("mechanism-output")).toHaveAttribute("data-order", "A,B,D,E,G,H");
+
+    expect(mechanism).toHaveAttribute("data-patch-complete", "true");
+    expect(screen.getByTestId("prediction-result")).toHaveAttribute("data-correct", "true");
+    expect(screen.getByTestId("measured-reveal")).toBeVisible();
+    expect(screen.getByTestId("measured-reveal")).toHaveTextContent("3,297.7");
+    expect(screen.getByTestId("measured-reveal")).toHaveTextContent("4,018.6");
   });
 
-  it("completes and resets with keyboard controls without changing the evidence", () => {
+  it("explains the retained order when the visitor predicted a change", () => {
+    renderStory();
+    fireEvent.click(screen.getByRole("button", { name: "The order changes" }));
+    finishBaselineWithKeyboard();
+
+    const reveal = screen.getByTestId("prediction-result");
+    expect(reveal).toHaveAttribute("data-correct", "false");
+    expect(reveal).toHaveTextContent("Same documents. Same order. One less traversal.");
+    expect(reveal).toHaveTextContent("You predicted the order would change");
+  });
+
+  it("replays from a locked prediction without changing evidence or auditing automatically", () => {
     const onAudit = renderStory();
+    fireEvent.click(screen.getByRole("button", { name: "The order stays the same" }));
     const mechanism = screen.getByTestId("mechanism");
     const slider = screen.getByRole("slider", { name: "Step through the preparation path" });
     fireEvent.keyDown(slider, { key: "ArrowRight" });
     expect(mechanism).toHaveAttribute("data-step", "1");
-    fireEvent.keyDown(slider, { key: "End" });
-    expect(mechanism).toHaveAttribute("data-step", "3");
-    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    finishBaselineWithKeyboard();
+    expect(screen.getByTestId("measured-reveal")).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Replay with a new prediction" }));
     expect(mechanism).toHaveAttribute("data-step", "0");
     expect(mechanism).toHaveAttribute("data-mode", "baseline");
+    expect(mechanism).toHaveAttribute("data-prediction", "none");
+    expect(mechanism).toHaveAttribute("data-baseline-complete", "false");
+    expect(mechanism).toHaveAttribute("data-patch-complete", "false");
+    expect(screen.getByRole("button", { name: "Next step" })).toBeDisabled();
     expect(screen.getByTestId("mechanism-output")).toHaveAttribute("data-state", "waiting");
+    expect(screen.queryByTestId("measured-reveal")).not.toBeInTheDocument();
     expect(onAudit).not.toHaveBeenCalled();
   });
 });

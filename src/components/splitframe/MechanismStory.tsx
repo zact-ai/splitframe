@@ -50,14 +50,15 @@ const STAGES = {
     },
     {
       short: "Packed output",
-      title: "The same retained documents, in the same order",
+      title: "The patched route reaches packing",
       description:
-        "Packing receives A, B, D, E, G, H again. One traversal disappears; the ordered output does not change.",
+        "Inspect the retained strips, then compare this output with the baseline route you already ran.",
     },
   ],
 } as const;
 
 type Path = keyof typeof STAGES;
+type Prediction = "same" | "changed";
 
 function gainText(result: HaloResult) {
   const gain = result.points[0]?.speedup ?? result.verdict.gain;
@@ -121,7 +122,7 @@ function DocumentLane({
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em]">{label}</p>
         <p className="text-[11px] text-muted-foreground">{detail}</p>
       </div>
-      <div className="doc-stream" aria-hidden="true">
+      <div className="doc-stream" key={`${path}-${step}-${label}`} aria-hidden="true">
         {documents.map((id, index) => (
           <DocumentStrip
             key={id}
@@ -134,7 +135,7 @@ function DocumentLane({
       </div>
       {output && !complete && (
         <p className="mt-2 text-xs text-muted-foreground">
-          Complete the path to inspect its order.
+          Complete this route to inspect its output.
         </p>
       )}
     </div>
@@ -153,25 +154,46 @@ export function MechanismStory({
 }) {
   const [path, setPath] = useState<Path>("baseline");
   const [step, setStep] = useState(0);
+  const [prediction, setPrediction] = useState<Prediction | null>(null);
+  const [completed, setCompleted] = useState<Record<Path, boolean>>({
+    baseline: false,
+    patch: false,
+  });
   const first = loadCase("gemma-first").result;
   const confirmation = loadCase("gemma").result;
   const point = result.points[0];
   const stages = STAGES[path];
   const stage = stages[Math.min(step, stages.length - 1)] ?? stages[0];
-  const complete = step === stages.length - 1;
+  const routeComplete = step === stages.length - 1;
+  const challengeComplete = completed.baseline && completed.patch;
+  const unlocked = prediction !== null;
+  const otherPath: Path = path === "baseline" ? "patch" : "baseline";
   const isFirst = caseId === "gemma-first";
   const isConfirmation = caseId === "gemma";
   const sourceName = loadCase(caseId).name;
 
   const changePath = (next: Path) => {
-    if (next === path) return;
-    setStep((current) =>
-      next === "patch" ? [0, 1, 1, 2][current] || 0 : current === 2 ? 3 : current,
-    );
+    if (next === path || !unlocked) return;
     setPath(next);
+    setStep(0);
   };
 
-  const move = (next: number) => setStep(Math.max(0, Math.min(stages.length - 1, next)));
+  const move = (next: number) => {
+    if (!unlocked) return;
+    const destination = Math.max(0, Math.min(stages.length - 1, next));
+    setStep(destination);
+    if (destination === stages.length - 1) {
+      setCompleted((current) => ({ ...current, [path]: true }));
+    }
+  };
+
+  const resetChallenge = () => {
+    setPrediction(null);
+    setCompleted({ baseline: false, patch: false });
+    setPath("baseline");
+    setStep(0);
+  };
+
   const onStepKey = (event: KeyboardEvent<HTMLInputElement>) => {
     const delta =
       event.key === "ArrowRight" || event.key === "ArrowUp"
@@ -184,6 +206,14 @@ export function MechanismStory({
       move(event.key === "Home" ? 0 : event.key === "End" ? stages.length - 1 : step + delta);
     }
   };
+
+  const phase = !unlocked
+    ? "predict"
+    : !completed.baseline
+      ? "baseline"
+      : !completed.patch
+        ? "patch"
+        : "done";
 
   return (
     <div className="entry-story">
@@ -201,8 +231,8 @@ export function MechanismStory({
               <span className="mt-1 block text-signal">One pass, not two.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              The patch tokenizes and rejects in the same map pass. The same retained documents
-              reach packing in the same order.
+              The patch tokenizes and rejects in the same map pass. Predict what that does to the
+              documents that survive—then run both routes yourself.
             </p>
           </div>
           <div className="border-l-2 border-signal/60 pl-5 sm:pl-6" aria-label="Recorded result">
@@ -235,49 +265,101 @@ export function MechanismStory({
         data-testid="mechanism"
         data-mode={path}
         data-step={step}
+        data-prediction={prediction ?? "none"}
+        data-baseline-complete={completed.baseline}
+        data-patch-complete={completed.patch}
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              Follow the documents
+              30-second order challenge
             </p>
             <h2
               id="mechanism-title"
               className="mt-1.5 text-2xl font-medium tracking-tight sm:text-3xl"
             >
-              Watch one traversal disappear.
+              If one pass disappears, does the order change?
             </h2>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              className="segmented flex rounded-xl p-1"
-              role="group"
-              aria-label="Preparation path"
-            >
-              {(["baseline", "patch"] as const).map((value) => (
-                <Button
-                  key={value}
-                  type="button"
-                  variant="instrument"
-                  aria-label={value === "baseline" ? "Baseline" : "Patch"}
-                  aria-pressed={path === value}
-                  onClick={() => changePath(value)}
-                  className="rounded-lg px-4 capitalize"
-                >
-                  {value}
-                </Button>
-              ))}
-            </div>
-            <Button asChild variant="instrument" className="rounded-full text-signal">
-              <a href="#evidence" onClick={onAudit}>
-                Audit the measurement <ArrowDown />
-              </a>
-            </Button>
-          </div>
+          <Button asChild variant="instrument" className="rounded-full text-signal">
+            <a href="#evidence" onClick={onAudit}>
+              Audit the measurement <ArrowDown />
+            </a>
+          </Button>
         </div>
         <p className="mt-3 text-xs font-medium text-signal">
           Illustrative mechanism — not benchmark timing
         </p>
+
+        <ol
+          className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs"
+          aria-label="Challenge progress"
+          data-testid="challenge-progress"
+        >
+          {[
+            ["predict", "1 · Predict"],
+            ["baseline", "2 · Run baseline"],
+            ["patch", "3 · Run patch"],
+          ].map(([id, label]) => (
+            <li
+              key={id}
+              aria-current={phase === id ? "step" : undefined}
+              className={
+                phase === id
+                  ? "font-semibold text-signal"
+                  : phase === "done" ||
+                      (id === "predict" && unlocked) ||
+                      (id === "baseline" && completed.baseline)
+                    ? "text-foreground"
+                    : "text-muted-foreground"
+              }
+            >
+              {label}
+              {(id === "predict" && unlocked) ||
+              (id === "baseline" && completed.baseline) ||
+              (id === "patch" && completed.patch) ? (
+                <Check className="ml-1.5 inline size-3.5 text-signal" aria-hidden="true" />
+              ) : null}
+            </li>
+          ))}
+        </ol>
+
+        <div className="prediction-prompt mt-5 rounded-2xl px-4 py-4 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-xl">
+              <p className="text-sm font-semibold">Make your call before the strips move.</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                The patch combines tokenization and rejection in one map pass. What happens to the
+                retained document order?
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Predict retained order">
+              <Button
+                type="button"
+                variant="instrument"
+                aria-pressed={prediction === "changed"}
+                onClick={() => setPrediction("changed")}
+                className="rounded-full aria-pressed:border-signal/50 aria-pressed:bg-signal/12 aria-pressed:text-signal"
+              >
+                The order changes
+              </Button>
+              <Button
+                type="button"
+                variant="signal"
+                aria-pressed={prediction === "same"}
+                onClick={() => setPrediction("same")}
+                className="rounded-full"
+              >
+                The order stays the same <ArrowRight />
+              </Button>
+            </div>
+          </div>
+          <p className="sr-only" aria-live="polite">
+            {prediction
+              ? `Prediction recorded: the order ${prediction === "same" ? "stays the same" : "changes"}. Run the baseline route.`
+              : "Choose a prediction to unlock the preparation routes."}
+          </p>
+        </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
           <div className="mechanism-canvas min-w-0 rounded-2xl px-3 py-4 sm:px-5 sm:py-5">
@@ -299,7 +381,7 @@ export function MechanismStory({
                 label="Source documents"
                 detail="Fixed illustrative set"
                 active
-                complete={complete}
+                complete={routeComplete}
                 path={path}
                 step={step}
               />
@@ -321,16 +403,16 @@ export function MechanismStory({
                         : "All rows continue to the filter"
                 }
                 active={step >= 1}
-                complete={complete}
+                complete={routeComplete}
                 path={path}
                 step={step}
                 rejectable
               />
               <DocumentLane
-                label="Packed output"
-                detail={complete ? "A · B · D · E · G · H" : "Same retained order"}
-                active={complete}
-                complete={complete}
+                label={`${path === "baseline" ? "Baseline" : "Patch"} packed output`}
+                detail={routeComplete ? "A · B · D · E · G · H" : "Run this route to reveal output"}
+                active={routeComplete}
+                complete={routeComplete}
                 path={path}
                 step={step}
                 output
@@ -338,19 +420,39 @@ export function MechanismStory({
             </div>
             <div
               data-testid="mechanism-output"
-              data-state={complete ? "complete" : "waiting"}
-              data-order={complete ? RETAINED.join(",") : ""}
+              data-state={routeComplete ? "complete" : "waiting"}
+              data-order={routeComplete ? RETAINED.join(",") : ""}
               className="sr-only"
             >
-              {complete
-                ? "Output order A, B, D, E, G, H. Both paths retain the same documents in the same order."
+              {routeComplete
+                ? `${path} output order A, B, D, E, G, H.`
                 : "Output is not yet shown."}
             </div>
           </div>
 
           <div className="min-w-0 lg:border-l lg:border-border lg:pl-6">
+            <div
+              className="segmented mb-5 flex w-fit rounded-xl p-1"
+              role="group"
+              aria-label="Preparation path"
+            >
+              {(["baseline", "patch"] as const).map((value) => (
+                <Button
+                  key={value}
+                  type="button"
+                  variant="instrument"
+                  aria-label={value === "baseline" ? "Baseline" : "Patch"}
+                  aria-pressed={path === value}
+                  disabled={!unlocked}
+                  onClick={() => changePath(value)}
+                  className="rounded-lg px-4 capitalize"
+                >
+                  {value}
+                </Button>
+              ))}
+            </div>
             <p className="text-xs tabular-nums text-muted-foreground">
-              Step {step + 1} of {stages.length}
+              {path === "baseline" ? "Baseline" : "Patch"} · step {step + 1} of {stages.length}
             </p>
             <h3 className="mt-2 text-xl font-medium leading-snug">{stage.title}</h3>
             <p className="mt-3 min-h-20 text-sm leading-relaxed text-muted-foreground">
@@ -371,6 +473,7 @@ export function MechanismStory({
               max={stages.length - 1}
               step={1}
               value={step}
+              disabled={!unlocked}
               aria-valuetext={`${path}, step ${step + 1} of ${stages.length}: ${stage.title}`}
               onChange={(event) => move(Number(event.target.value))}
               onKeyDown={onStepKey}
@@ -381,8 +484,9 @@ export function MechanismStory({
                   <button
                     type="button"
                     aria-current={step === index ? "step" : undefined}
+                    disabled={!unlocked}
                     onClick={() => move(index)}
-                    className="rounded-full px-2 py-1 text-[11px] text-muted-foreground underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-current:bg-signal/15 aria-current:text-signal"
+                    className="rounded-full px-2 py-1 text-[11px] text-muted-foreground underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 aria-current:bg-signal/15 aria-current:text-signal"
                   >
                     {item.short}
                   </button>
@@ -394,7 +498,7 @@ export function MechanismStory({
                 type="button"
                 variant="instrument"
                 onClick={() => move(step - 1)}
-                disabled={step === 0}
+                disabled={!unlocked || step === 0}
                 aria-label="Previous mechanism step"
               >
                 <ArrowLeft /> Back
@@ -403,25 +507,47 @@ export function MechanismStory({
                 type="button"
                 variant="signal"
                 onClick={() => move(step + 1)}
-                disabled={complete}
+                disabled={!unlocked || routeComplete}
               >
                 Next step <ArrowRight />
               </Button>
-              <Button
-                type="button"
-                variant="instrument"
-                onClick={() => {
-                  setPath("baseline");
-                  setStep(0);
-                }}
-              >
-                <RotateCcw /> Reset
+              {routeComplete && !completed[otherPath] && (
+                <Button type="button" variant="signal" onClick={() => changePath(otherPath)}>
+                  Run {otherPath} route <ArrowRight />
+                </Button>
+              )}
+              <Button type="button" variant="instrument" onClick={resetChallenge}>
+                <RotateCcw /> {challengeComplete ? "Replay challenge" : "Reset challenge"}
               </Button>
             </div>
           </div>
         </div>
 
-        {complete && point && (
+        {challengeComplete && prediction && (
+          <div
+            data-testid="prediction-result"
+            data-correct={prediction === "same"}
+            className="order-reveal mt-7 border-t border-signal/30 pt-6 motion-safe:animate-sf-in"
+          >
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-signal">
+              <Check className="size-4" />
+              {prediction === "same" ? "Prediction confirmed" : "The order is the surprise"}
+            </p>
+            <h3 className="mt-3 text-[clamp(1.8rem,4vw,3.2rem)] font-medium leading-tight tracking-[-0.035em]">
+              Same documents. Same order. One less traversal.
+            </h3>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              You predicted the order would {prediction === "same" ? "stay the same" : "change"}.
+              Both routes retain A, B, D, E, G, H in that sequence. The patch removes work around
+              the retained rows, not their order.
+            </p>
+            <Button type="button" variant="instrument" onClick={resetChallenge} className="mt-4">
+              <RotateCcw /> Replay with a new prediction
+            </Button>
+          </div>
+        )}
+
+        {challengeComplete && point && (
           <div
             data-testid="measured-reveal"
             className="measured-reveal mt-6 flex flex-wrap items-center justify-between gap-5 border-t border-signal/30 pt-5 motion-safe:animate-sf-in"
