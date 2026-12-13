@@ -293,7 +293,7 @@ function Index() {
         </div>
       )}
       <header className="sticky top-0 z-40 border-b border-foreground/[0.08] bg-background/70 backdrop-blur-xl backdrop-saturate-150">
-        <div className="mx-auto grid h-14 max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-8">
+        <div className="mx-auto grid h-14 max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Button
               variant="instrument"
@@ -311,7 +311,7 @@ function Index() {
           </div>
           <nav
             aria-label="Sections"
-            className={`hidden items-center gap-1 text-[13px] text-muted-foreground md:flex`}
+            className={`hidden items-center gap-1 text-[13px] text-muted-foreground lg:flex`}
           >
             {storyCase && (
               <a

@@ -245,7 +245,15 @@ export function GuidedTour({
           ) : step === "done" ? (
             <Button variant="signal" onClick={onClose}>Explore on my own <ArrowRight className="size-4" /></Button>
           ) : (
-            <span className="guided-tour-instruction">Click the highlighted control to continue</span>
+            <span className="guided-tour-instruction">
+              {step === "baseline" || step === "patch"
+                ? "Keep pulling the highlighted lever"
+                : step === "case-picker"
+                  ? "Choose Synthetic stress test"
+                  : step === "lens"
+                    ? "Move the highlighted lens"
+                    : "Click the highlighted control to continue"}
+            </span>
           )}
           {step !== "welcome" && step !== "done" && (
             <Button variant="instrument" size="sm" onClick={onBegin} aria-label="Restart guided tour">
