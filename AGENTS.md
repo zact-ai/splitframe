@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,13 +28,15 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Splitframe
+
 - Halo result.json parsing and all interpretation rules (status, first failure, headline) live in src/lib/halo.ts with tests in src/test/halo.test.ts; components only render. Why: one tested source of truth for evidence semantics.
 - No backend: files are read in the browser; recent results (raw text, re-parsed on load) persist only in localStorage via src/lib/history.ts. Why: local, account-free use; user chose on-device history.
 - The bundled fixture lives in src/lib/example-result.json (copied to public/ for download); the synthetic banner is driven solely by `_splitframe.synthetic === true`. Why: the marker must survive re-import.
-- Layout: opens real Gemma evidence with Timeline for preparation-clock comparisons; Sweep handles the synthetic stress-test and other result types; Table/Compare remain view tabs. Why: real evidence leads without losing fixture correctness.
+- Layout: opens the submitted Gemma first run with MechanismStory's fixed illustrative document stream above Timeline; the separate measured reveal derives only from parsed JSON. Sweep handles the synthetic stress-test and other result types; Table/Compare remain view tabs. Why: human mechanism teaching leads without fabricating timings or losing fixture correctness.
 - Failed points keep their measured rates visible (muted marks with coral ring, "Rejected"), never hidden. Why: rejection is about validity, not missing data.
 - MCP: public server in src/lib/mcp/ (tools reuse halo.ts via mcp/describe.ts); browser WebMCP tools in src/hooks/use-splitframe-tools.ts reuse the page's pick/setMode. Why: no accounts or stored data, so only the synthetic example and caller-sent files are exposed.
 - Per-point verdict text (`pointVerdict`) and scrubber labels (`pointLabel`) live in halo.ts with tests. Why: same tested evidence rules.

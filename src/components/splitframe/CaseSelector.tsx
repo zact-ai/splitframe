@@ -20,7 +20,7 @@ export function CaseSelector({
   return (
     <div className="min-w-0 w-full sm:w-auto">
       <p className="mb-1.5 text-[10px] uppercase tracking-widest text-muted-foreground">
-        Evidence library · Gemma is primary
+        Evidence library · submitted Gemma first run leads
       </p>
       <Select
         value={value ?? ""}
@@ -38,7 +38,7 @@ export function CaseSelector({
         <SelectContent className="case-menu max-w-[calc(100vw-2rem)] rounded-xl border-border bg-surface p-1">
           <SelectGroup>
             <SelectLabel className="text-xs text-signal">Primary · opt-gemma</SelectLabel>
-            {["gemma", "gemma-first"].map((id) => (
+            {["gemma-first", "gemma"].map((id) => (
               <SelectItem
                 key={id}
                 value={id}

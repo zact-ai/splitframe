@@ -5,13 +5,13 @@ import {
   caseAnchor,
   caseForHistoryId,
   caseIds,
-  caseTracks,
   realCaseIds,
   caseLabels,
   loadCase,
   type CaseId,
 } from "@/lib/cases";
 import { CaseSelector } from "@/components/splitframe/CaseSelector";
+import { MechanismStory } from "@/components/splitframe/MechanismStory";
 import { Button } from "@/components/ui/button";
 import { Timeline } from "@/components/splitframe/Timeline";
 import { Download, FileJson, Upload, ArrowUpRight } from "lucide-react";
@@ -48,13 +48,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Inspect official Gemma, Qwen, GPT-OSS, Mistral, Nemotron, Inkling and Muse Glimmer CPU preparation evidence, ordered-output checks, and exact benchmark clocks.",
+          "Follow 100,000 source documents through one corpus pass, then audit the submitted Gemma +21.86% result, its independent +21.28% confirmation, and six other real model tracks.",
       },
       { property: "og:title", content: "Splitframe — Real Halo preparation evidence" },
       {
         property: "og:description",
         content:
-          "Seven model tracks, real CPU preparation results, aligned clocks and preserved ordered-output checks. Gemma remains primary.",
+          "An interactive one-pass preparation story leads into exact Halo clocks, ordered-output checks and source JSON. Gemma remains primary.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -83,11 +83,11 @@ const LINKS = {
 function Index() {
   const initialSearch = useRef(Route.useSearch());
   const [ready, setReady] = useState(false);
-  const initialCase = loadCase("gemma");
+  const initialCase = loadCase("gemma-first");
   const initial = initialCase.result;
   const [result, setResult] = useState<HaloResult>(initial);
-  const [fileName, setFileName] = useState("gemma-result.json");
-  const [builtIn, setBuiltIn] = useState<CaseId | null>("gemma");
+  const [fileName, setFileName] = useState("gemma-first-result.json");
+  const [builtIn, setBuiltIn] = useState<CaseId | null>("gemma-first");
   const [rawText, setRawText] = useState(initialCase.text);
   const [showJson, setShowJson] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -114,6 +114,8 @@ function Index() {
   const head = headline(result);
   const current = result.points[Math.min(active, result.points.length - 1)];
   const modes = ["throughput", "speedup", ...(hasMemory ? (["memory"] as const) : [])] as Mode[];
+  const storyCase: Exclude<CaseId, "example"> | null =
+    builtIn && builtIn !== "example" && result.method === "data-processing" ? builtIn : null;
 
   useEffect(() => {
     const saved = loadSaved();
@@ -292,6 +294,14 @@ function Index() {
             aria-label="Sections"
             className={`hidden items-center gap-1 text-[13px] text-muted-foreground md:flex`}
           >
+            {storyCase && (
+              <a
+                href="#mechanism"
+                className="rounded-full px-3 py-1.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                How it works
+              </a>
+            )}
             {(
               [
                 ["Evidence", "#evidence"],
@@ -450,58 +460,59 @@ function Index() {
             <ArrowUpRight className="size-3" />
           </Link>
         </div>
-        {result.method === "data-processing" && (
-          <div className="mt-3 sm:mt-6">
-            <p className="text-xs text-signal">
-              HALO / CPU DATA PREPARATION
-              {builtIn === "gemma"
-                ? " / OPT-GEMMA / INDEPENDENT CONFIRMATION"
-                : builtIn === "gemma-first"
-                  ? " / OPT-GEMMA / FIRST OFFICIAL RUN"
-                  : builtIn && builtIn !== "example"
-                    ? ` / ${caseTracks[builtIn].toUpperCase()} / PREPARED BRANCH`
-                    : ""}
-            </p>
-            {builtIn &&
-              builtIn !== "gemma" &&
-              builtIn !== "gemma-first" &&
-              builtIn !== "example" && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Prepared {caseTracks[builtIn]} branch. Unpublished; not handed in.
-                  <span className="hidden sm:inline">
-                    {" "}
-                    Same frozen patch · own five-repeat evidence · separate from opt-gemma.
-                  </span>
-                </p>
-              )}
-            <h1 className="mt-2 break-words text-3xl font-medium sm:text-4xl">
-              {builtIn && builtIn !== "example" && builtIn !== "gemma" && builtIn !== "gemma-first"
-                ? caseLabels[builtIn].split(" / ")[0]
-                : (result.modelId?.split("/").at(-1) ?? result.row)}
-            </h1>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Packed raw-text preparation · {result.cpusPinned.length || "Unrecorded"} pinned CPUs
-              {builtIn && builtIn !== "example"
-                ? " · RTX 6000 PRO host class (Hugging Face Jobs)"
-                : ""}
-            </p>
-            <p className="mt-2 text-sm">
-              {result.verdict.gain !== null && result.verdict.pass ? (
-                <>
-                  <span className="font-medium text-signal">
-                    +{((result.verdict.gain - 1) * 100).toFixed(2)}%
-                  </span>{" "}
-                  recorded benchmark-rate gain ·{" "}
-                  {current?.withinNoise === false ? "outside timing noise" : "inspect timing noise"}
-                </>
-              ) : (
-                "Inspect Halo’s recorded verdict below"
-              )}
-            </p>
-          </div>
+        {storyCase ? (
+          <MechanismStory
+            key={storyCase}
+            caseId={storyCase}
+            result={result}
+            onAudit={() => setView("sweep")}
+          />
+        ) : (
+          result.method === "data-processing" && (
+            <div className="mt-3 sm:mt-6">
+              <p className="text-xs text-signal">HALO / CPU DATA PREPARATION / LOCAL FILE</p>
+              <h1 className="mt-2 break-words text-3xl font-medium sm:text-4xl">
+                {result.modelId?.split("/").at(-1) ?? result.row}
+              </h1>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Packed raw-text preparation · {result.cpusPinned.length || "Unrecorded"} pinned CPUs
+              </p>
+              <p className="mt-2 text-sm">
+                {result.verdict.gain !== null && result.verdict.pass ? (
+                  <>
+                    <span className="font-medium text-signal">
+                      +{((result.verdict.gain - 1) * 100).toFixed(2)}%
+                    </span>{" "}
+                    recorded benchmark-rate gain ·{" "}
+                    {current?.withinNoise === false
+                      ? "outside timing noise"
+                      : "inspect timing noise"}
+                  </>
+                ) : (
+                  "Inspect Halo’s recorded verdict below"
+                )}
+              </p>
+            </div>
+          )
         )}
-        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] items-end gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div
+          className={`grid grid-cols-[minmax(0,1fr)] items-end gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto] ${storyCase ? "mt-8 border-t border-border pt-6" : "mt-5"}`}
+        >
           <div className="min-w-0">
+            {storyCase && (
+              <div className="mb-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-signal">
+                  Official measurement · {caseLabels[storyCase]}
+                </p>
+                <h2 className="mt-2 text-3xl font-medium tracking-tight sm:text-4xl">
+                  Audit the recorded preparation clocks.
+                </h2>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Packed raw-text preparation · {result.cpusPinned.length || "Unrecorded"} pinned
+                  CPUs · RTX 6000 PRO host class (Hugging Face Jobs)
+                </p>
+              </div>
+            )}
             <p className="hidden truncate text-[13px] text-muted-foreground sm:block">
               <span className="font-medium text-foreground/80">{result.row}</span> ·{" "}
               {result.modelId ?? "model unavailable"} · {result.baseCommit ?? "?"} →{" "}
