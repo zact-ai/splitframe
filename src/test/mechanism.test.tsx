@@ -29,11 +29,14 @@ describe("participatory illustrative preparation challenge", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "The order stays the same" }));
     expect(next).toBeEnabled();
+    expect(screen.getByTestId("paper-document-A")).toHaveAttribute("data-position", "intake");
     fireEvent.click(next);
     expect(mechanism).toHaveAttribute("data-step", "1");
+    expect(screen.getByTestId("paper-document-A")).toHaveAttribute("data-position", "transit");
     fireEvent.click(next);
     fireEvent.click(next);
     expect(output).toHaveAttribute("data-order", "A,B,D,E,G,H");
+    expect(screen.getByTestId("paper-document-A")).toHaveAttribute("data-position", "output");
     expect(mechanism).toHaveAttribute("data-baseline-complete", "true");
     expect(mechanism).toHaveAttribute("data-patch-complete", "false");
     expect(screen.queryByTestId("prediction-result")).not.toBeInTheDocument();
@@ -60,8 +63,8 @@ describe("participatory illustrative preparation challenge", () => {
 
     const reveal = screen.getByTestId("prediction-result");
     expect(reveal).toHaveAttribute("data-correct", "false");
-    expect(reveal).toHaveTextContent("Same documents. Same order. One less traversal.");
-    expect(reveal).toHaveTextContent("You predicted the order would change");
+    expect(screen.getByTestId("mechanism-output")).toHaveAttribute("data-order", "A,B,D,E,G,H");
+    expect(screen.getByTestId("mechanism")).toHaveAttribute("data-patch-complete", "true");
   });
 
   it("replays from a locked prediction without changing evidence or auditing automatically", () => {

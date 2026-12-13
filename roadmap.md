@@ -41,3 +41,8 @@
 
 - [x] Add retained-order prediction, require both routes, and reveal the answer plus sourced measurement only after completion.
 - [x] Verify responsive motion, keyboard completion/replay, synthetic safeguards and 375px layout; do not publish.
+
+# Paper-current entry art direction
+
+- [x] Recompose the opening as a first-viewport interactive exhibit with oversized state-driven document choreography.
+- [x] Verify 1280×720 and 375px visuals, mouse/keyboard completion, reduced motion and synthetic evidence; keep undeployed.

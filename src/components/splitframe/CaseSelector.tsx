@@ -19,7 +19,7 @@ export function CaseSelector({
 }) {
   return (
     <div className="min-w-0 w-full sm:w-auto">
-      <p className="mb-1.5 text-[10px] uppercase tracking-widest text-muted-foreground">
+      <p className="mb-1.5 hidden text-[10px] uppercase tracking-widest text-muted-foreground sm:block">
         Evidence library · submitted Gemma first run leads
       </p>
       <Select

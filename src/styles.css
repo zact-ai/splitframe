@@ -321,32 +321,49 @@
   line-height: 1.8;
 }
 
-/* Entry teaching instrument: flat editorial surfaces, with motion caused only by visitor input. */
+/* Entry exhibit: an asymmetrical paper current, moved only by visitor-controlled state. */
+.story-exhibit {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+}
+.story-title {
+  font-size: clamp(2.4rem, 4vw, 3.5rem);
+  line-height: 0.93;
+}
 .prediction-prompt {
-  background: color-mix(in oklab, var(--signal) 6%, var(--surface));
-  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--signal) 22%, transparent);
+  position: relative;
 }
-@keyframes doc-arrive {
-  from {
-    opacity: 0.25;
-    transform: translateX(-0.7rem) translateY(0.2rem) rotate(-1.5deg);
-  }
+.exhibit-canvas {
+  position: relative;
+  border-radius: 1.6rem;
+  background: color-mix(in oklab, var(--vermilion) 4%, var(--surface));
+  padding: 0.9rem;
+  box-shadow:
+    0 24px 55px -34px color-mix(in oklab, var(--ink) 42%, transparent),
+    0 0 0 0.5px color-mix(in oklab, var(--ink) 9%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--surface) 65%, transparent);
 }
-.mechanism-canvas {
-  background: color-mix(in oklab, var(--surface) 82%, transparent);
-  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--ink) 8%, transparent);
+.exhibit-canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0.45rem -0.35rem -0.35rem 0.45rem;
+  z-index: -1;
+  border-radius: 1.6rem;
+  background: color-mix(in oklab, var(--signal) 8%, var(--surface));
 }
 .traversal {
-  min-height: 4.25rem;
+  min-height: 2.65rem;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  border: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
-  border-radius: 0.8rem;
-  padding: 0.75rem;
+  gap: 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+  padding: 0.55rem 0.75rem;
   color: var(--muted-foreground);
-  font-size: 0.75rem;
-  line-height: 1.25;
+  font-size: 0.7rem;
+  line-height: 1.2;
   transition:
     opacity 360ms var(--ease-apple),
     transform 360ms var(--ease-apple),
@@ -359,132 +376,222 @@
   font-weight: 600;
 }
 .traversal > svg {
-  width: 1rem;
+  width: 0.9rem;
   color: var(--signal);
 }
 .traversal.is-active {
-  border-color: color-mix(in oklab, var(--signal) 38%, transparent);
-  background: color-mix(in oklab, var(--signal) 8%, transparent);
+  border-color: color-mix(in oklab, var(--signal) 30%, transparent);
+  background: color-mix(in oklab, var(--signal) 11%, transparent);
   color: var(--foreground);
+  transform: translateY(-1px);
 }
 .traversal.is-removed {
   border-style: dashed;
   border-color: color-mix(in oklab, var(--signal) 30%, transparent);
-  opacity: 0.6;
+  opacity: 0.58;
   transform: scale(0.985);
 }
-.mechanism-lane {
-  min-width: 0;
+.paper-stage {
+  position: relative;
+  height: clamp(12.5rem, 30vh, 15.5rem);
+  margin-top: 0.45rem;
+  overflow: hidden;
+  border-block: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
 }
-.mechanism-lane.is-active .doc-strip {
-  animation: doc-arrive 420ms var(--ease-apple) both;
-  animation-delay: var(--doc-delay);
+.paper-current-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.doc-stream {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 0.45rem;
+.current-path {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.5;
+  stroke-dasharray: 100;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-dashoffset 620ms var(--ease-apple);
+}
+.current-path-secondary {
+  stroke: color-mix(in oklab, var(--ink) 32%, transparent);
+  stroke-dasharray: 3 3;
+}
+.current-path-secondary.is-removed {
+  opacity: 0.16;
+}
+.paper-stage-label {
+  position: absolute;
+  z-index: 2;
+  color: var(--muted-foreground);
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.paper-stage-source {
+  top: 0.2rem;
+  left: 0.1rem;
+}
+.paper-stage-output {
+  right: 0.1rem;
+  bottom: 0.15rem;
 }
 .doc-strip {
-  min-width: 0;
-  height: 3rem;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: 1px solid color-mix(in oklab, var(--ink) 13%, transparent);
-  border-top-color: color-mix(in oklab, var(--signal) 55%, transparent);
-  border-radius: 0.55rem;
-  background: color-mix(in oklab, var(--surface-2) 88%, transparent);
-  padding: 0.45rem;
-  opacity: 1;
-  transform: translateY(0) rotate(0);
+  position: absolute;
+  left: var(--doc-x);
+  top: var(--doc-y);
+  width: 10.5%;
+  height: 3.8rem;
+  border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
+  border-top: 3px solid color-mix(in oklab, var(--signal) 70%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--vermilion) 2.5%, var(--surface));
+  box-shadow:
+    0 10px 16px -12px color-mix(in oklab, var(--ink) 55%, transparent),
+    0 1px 1px color-mix(in oklab, var(--ink) 7%, transparent);
+  padding: 0.55rem;
+  opacity: var(--doc-opacity);
+  transform: rotate(var(--doc-rotate));
   transition:
-    opacity 380ms var(--ease-apple) var(--doc-delay),
-    transform 380ms var(--ease-apple) var(--doc-delay),
+    left 620ms var(--ease-apple) var(--doc-delay),
+    top 620ms var(--ease-apple) var(--doc-delay),
+    opacity 360ms ease var(--doc-delay),
+    transform 620ms var(--ease-apple) var(--doc-delay),
     border-color 240ms ease,
     background-color 240ms ease;
 }
-.doc-strip:nth-child(3n + 2) {
-  border-top-color: color-mix(in oklab, var(--ink) 42%, transparent);
+.doc-strip:nth-of-type(3n + 2) {
+  border-top-color: color-mix(in oklab, var(--ink) 48%, transparent);
 }
-.doc-strip:nth-child(3n + 3) {
-  border-top-color: color-mix(in oklab, var(--signal) 28%, transparent);
+.doc-strip:nth-of-type(3n + 3) {
+  border-top-color: color-mix(in oklab, var(--vermilion) 55%, transparent);
+}
+.doc-fold {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 0.8rem;
+  height: 0.8rem;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  border-radius: 0 0.35rem 0 0;
+  background: color-mix(in oklab, var(--ink) 10%, transparent);
 }
 .doc-id {
-  flex: none;
-  font-size: 0.65rem;
-  font-weight: 600;
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 650;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .doc-lines {
-  min-width: 0;
-  flex: 1;
+  position: absolute;
+  right: 0.55rem;
+  bottom: 1rem;
+  left: 0.55rem;
   display: grid;
-  gap: 0.2rem;
+  gap: 0.23rem;
 }
 .doc-lines i {
   display: block;
-  height: 1px;
+  height: 1.5px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--ink) 26%, transparent);
+  background: color-mix(in oklab, var(--ink) 25%, transparent);
 }
 .doc-lines i:nth-child(2) {
-  width: 72%;
+  width: 74%;
 }
 .doc-lines i:nth-child(3) {
-  width: 45%;
+  width: 46%;
 }
-.doc-strip.is-muted {
-  opacity: 0.2;
-  transform: translateY(-5px);
+.doc-register {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.45rem;
+  font-variant-numeric: tabular-nums;
+}
+.doc-rejected-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.2rem;
+  color: var(--accent);
+  transform: translate(-50%, -50%);
 }
 .doc-strip.is-rejected {
   border-color: color-mix(in oklab, var(--vermilion) 60%, transparent);
   background: color-mix(in oklab, var(--vermilion) 8%, var(--surface));
   color: var(--accent);
-  opacity: 0.35;
-  transform: translateY(0.8rem) rotate(2deg);
 }
-.mechanism-lane.is-output:not(.is-active) .doc-strip {
-  opacity: 0;
-  transform: translateY(-0.65rem);
+.canvas-caption {
+  min-height: 2.4rem;
 }
-.mechanism-lane.is-output.is-active .doc-strip {
-  border-top-color: var(--signal);
+.story-playback {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+.story-playback .mechanism-range {
+  margin-top: 0;
+  height: 1.1rem;
 }
 .mechanism-range {
   accent-color: var(--signal);
   cursor: ew-resize;
-  height: 1.5rem;
+  height: 1.35rem;
 }
 .mechanism-range:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 .measured-reveal {
-  background: linear-gradient(
-    to right,
-    color-mix(in oklab, var(--signal) 6%, transparent),
-    transparent 70%
-  );
+  background: color-mix(in oklab, var(--signal) 4%, transparent);
+}
+@media (min-width: 1024px) {
+  .story-exhibit {
+    grid-template-columns: minmax(21rem, 0.72fr) minmax(0, 1.28fr);
+    gap: 2rem;
+  }
 }
 @media (max-width: 639px) {
-  .doc-stream {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.4rem;
+  .story-title {
+    font-size: 2.45rem;
+  }
+  .story-deck {
+    display: none;
+  }
+  .story-result {
+    margin-top: 0.75rem;
+    padding-block: 0.65rem;
+  }
+  .exhibit-canvas {
+    border-radius: 1.25rem;
+    padding: 0.7rem;
+  }
+  .paper-stage {
+    height: 18rem;
   }
   .doc-strip {
-    height: 2.65rem;
+    left: var(--doc-mobile-x);
+    top: var(--doc-mobile-y);
+    width: 21%;
+    height: 3.35rem;
+    padding: 0.45rem;
+  }
+  .doc-lines {
+    right: 0.45rem;
+    left: 0.45rem;
   }
   .traversal {
-    min-height: 4.6rem;
-    padding: 0.6rem;
+    min-height: 3.25rem;
+    border-radius: 0.8rem;
+    padding: 0.55rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mechanism-lane.is-active .doc-strip,
   .doc-strip,
-  .traversal {
+  .traversal,
+  .current-path {
     animation: none;
     transition: none;
   }
