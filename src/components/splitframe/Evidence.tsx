@@ -230,7 +230,10 @@ export function Evidence({
         <h2 id="evidence-title" className="text-[22px] font-semibold tracking-tight">
           <span className="text-signal">{pointLabel(p)}</span>
           {p.point !== pointLabel(p) && (
-            <span className="ml-1 text-[15px] font-normal text-muted-foreground">{p.point}</span>
+            <>
+              {" "}
+              <span className="text-[15px] font-normal text-muted-foreground">{p.point}</span>
+            </>
           )}
         </h2>
         <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{p.key}</span>
