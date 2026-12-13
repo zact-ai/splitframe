@@ -502,14 +502,16 @@ function Index() {
             {storyCase && (
               <div className="mb-5">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-signal">
-                  Official measurement · {caseLabels[storyCase]}
+                  Print room / 02 · Official measurement · {caseLabels[storyCase]}
                 </p>
                 <h2 className="mt-2 text-3xl font-medium tracking-tight sm:text-4xl">
-                  Audit the recorded preparation clocks.
+                  Inspect the finished impression.
                 </h2>
                 <p className="mt-3 text-sm text-muted-foreground">
-                  Packed raw-text preparation · {result.cpusPinned.length || "Unrecorded"} pinned
-                  CPUs · RTX 6000 PRO host class (Hugging Face Jobs)
+                  The press above is illustrative. These clocks come from Halo’s recorded JSON;
+                  inspect every check and source file. Packed raw-text preparation ·{" "}
+                  {result.cpusPinned.length || "Unrecorded"} pinned CPUs · RTX 6000 PRO host class
+                  (Hugging Face Jobs)
                 </p>
               </div>
             )}
@@ -659,9 +661,15 @@ function Index() {
           {announce}
         </p>
 
-        <section id="provenance" className="mt-10 scroll-mt-20 border-t border-border pt-6">
+        <section id="provenance" className="archive-card mt-12 scroll-mt-20">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-xl font-medium">Evidence & provenance</h2>
+            <div>
+              <p className="archive-kicker">Print room / 03 · Source archive</p>
+              <h2 className="archive-title">Every impression has a record.</h2>
+              <p className="archive-deck">
+                Source JSON, revisions and judging code are here for a direct audit.
+              </p>
+            </div>
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="instrument"
@@ -686,7 +694,7 @@ function Index() {
               {rawText}
             </pre>
           )}
-          <dl className="mt-5 grid gap-2 text-xs sm:grid-cols-[auto_minmax(0,1fr)]">
+          <dl className="archive-ledger mt-6">
             {(
               [
                 ["Model revision", result.modelRevision],
@@ -698,19 +706,19 @@ function Index() {
                 ["Dataset revision", result.datasetRevision ?? "Not recorded in this JSON"],
               ] as const
             ).map(([label, value]) => (
-              <div key={label} className="contents">
+              <div key={label} className="archive-row">
                 <dt className="text-muted-foreground">{label}</dt>
                 <dd className="break-all">{value ?? "Not recorded"}</dd>
               </div>
             ))}
             {result.dataHashes.map((h) => (
-              <div key={h.key} className="contents">
+              <div key={h.key} className="archive-row">
                 <dt className="text-muted-foreground">{h.key}</dt>
                 <dd className="break-all">{h.value}</dd>
               </div>
             ))}
           </dl>
-          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-xs">
+          <div className="archive-links mt-7">
             {(
               [
                 ...realCaseIds.map(
@@ -729,7 +737,7 @@ function Index() {
                 href={url}
                 target="_blank"
                 rel="noreferrer"
-                className="underline decoration-border underline-offset-4"
+                className="archive-link"
               >
                 {label} ↗
               </a>

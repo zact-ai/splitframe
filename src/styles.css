@@ -1664,3 +1664,290 @@
   animation: none;
   opacity: 1;
 }
+
+/* Proof station: the press hands its output to a dark inspection bench. */
+.evidence-transition,
+.evidence-workbench {
+  color-scheme: dark;
+  --paper: var(--press-midnight);
+  --ink: var(--press-pulp);
+  --background: var(--press-midnight);
+  --foreground: var(--press-pulp);
+  --surface: var(--press-midnight-2);
+  --surface-2: oklch(0.34 0.045 260);
+  --muted-foreground: oklch(0.74 0.02 85);
+  --signal: var(--press-mint);
+  --signal-foreground: var(--press-midnight);
+  --rule: oklch(0.94 0.035 85 / 20%);
+  --border: var(--rule);
+  --ring: var(--press-mint);
+  background: var(--press-midnight);
+  color: var(--press-pulp);
+}
+.evidence-transition {
+  position: relative;
+  border-color: oklch(0.94 0.035 85 / 18%);
+  border-bottom: 1px dashed oklch(0.94 0.035 85 / 28%);
+  padding: 1.8rem 2rem 1.35rem;
+  background-image: radial-gradient(circle at 92% 8%, oklch(0.82 0.14 165 / 12%), transparent 28%);
+}
+.evidence-transition::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 2rem;
+  width: 5.6rem;
+  height: 0.28rem;
+  border-radius: 0 0 0.3rem 0.3rem;
+  background: var(--press-vermilion);
+}
+.evidence-transition h2 {
+  max-width: 16ch;
+  font-size: clamp(2.1rem, 4vw, 4rem);
+  line-height: 0.94;
+  text-wrap: balance;
+}
+.evidence-transition > div:first-child > div:first-child > p:nth-of-type(2) {
+  max-width: 55rem;
+  line-height: 1.6;
+}
+.evidence-workbench {
+  border-color: oklch(0.94 0.035 85 / 18%);
+  padding: 1.25rem 2rem 2rem;
+  background-image: linear-gradient(180deg, var(--press-midnight), oklch(0.16 0.03 260));
+  box-shadow: 0 24px 60px -28px oklch(0.12 0.03 260 / 55%);
+}
+.evidence-workbench::before {
+  top: 0;
+  right: 2rem;
+  border: 1px solid oklch(0.82 0.14 165 / 35%);
+  border-top: 0;
+  background: oklch(0.82 0.14 165 / 10%);
+  color: var(--press-mint);
+}
+.timeline-instrument {
+  position: relative;
+  padding: 1.25rem 0 0.5rem;
+}
+.timeline-instrument::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--press-vermilion) 0 9px, transparent 9px 18px);
+  opacity: 0.45;
+}
+.timeline-instrument h2 {
+  max-width: 18ch;
+  font-size: clamp(1.9rem, 3vw, 3rem);
+  line-height: 1;
+}
+.timeline-instrument .timeline-base,
+.timeline-instrument .timeline-patch {
+  border-radius: 0.4rem 0 0 0.4rem;
+}
+.timeline-instrument .timeline-base {
+  background: repeating-linear-gradient(135deg, oklch(0.94 0.035 85 / 14%) 0 2px, oklch(0.94 0.035 85 / 8%) 2px 9px);
+}
+.timeline-instrument .timeline-patch {
+  background: linear-gradient(90deg, oklch(0.82 0.14 165 / 12%), oklch(0.82 0.14 165 / 38%));
+}
+.evidence-inspector {
+  color-scheme: light;
+  --paper: var(--press-paper);
+  --ink: var(--press-midnight);
+  --background: var(--press-paper);
+  --foreground: var(--press-midnight);
+  --surface: var(--press-pulp);
+  --surface-2: oklch(0.91 0.03 85);
+  --muted-foreground: oklch(0.45 0.025 260);
+  --signal: oklch(0.43 0.11 170);
+  --signal-foreground: var(--press-paper);
+  --rule: oklch(0.19 0.035 260 / 20%);
+  --border: var(--rule);
+  --ring: oklch(0.43 0.11 170);
+  position: relative;
+  min-height: 100%;
+  border: 0;
+  border-radius: 0.9rem;
+  background: var(--press-paper);
+  color: var(--press-midnight);
+  padding: 1.35rem 1.25rem 1.5rem;
+  box-shadow: 0 1rem 1.7rem -1rem oklch(0 0 0 / 40%);
+}
+.evidence-inspector::before {
+  content: "PROOF TICKET / SELECTED POINT";
+  display: block;
+  margin: -0.1rem 0 1.15rem;
+  border-bottom: 1px dashed oklch(0.19 0.035 260 / 27%);
+  padding-bottom: 0.55rem;
+  color: oklch(0.43 0.11 170);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.evidence-inspector > div:first-child h2 {
+  color: var(--press-midnight);
+}
+p[data-testid="verdict-sentence"] {
+  max-width: none;
+  border-left: 0.3rem solid var(--press-vermilion);
+  border-radius: 0.4rem;
+  background: var(--press-paper);
+  color: var(--press-midnight);
+  padding: 1rem 1.2rem;
+  box-shadow: 0 0.5rem 1.4rem -1rem oklch(0.12 0.03 260 / 30%);
+}
+p[data-testid="verdict-sentence"]::before {
+  content: "HALO VERDICT / READ THIS FIRST";
+  display: block;
+  margin-bottom: 0.45rem;
+  color: oklch(0.56 0.19 28);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.archive-card {
+  color-scheme: light;
+  --background: var(--press-paper);
+  --foreground: var(--press-midnight);
+  --surface: var(--press-pulp);
+  --surface-2: oklch(0.91 0.03 85);
+  --muted-foreground: oklch(0.44 0.025 260);
+  --signal: oklch(0.43 0.11 170);
+  --signal-foreground: var(--press-paper);
+  --rule: oklch(0.19 0.035 260 / 20%);
+  --border: var(--rule);
+  --ring: oklch(0.43 0.11 170);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid oklch(0.19 0.035 260 / 16%);
+  border-radius: 1.45rem;
+  background: var(--press-paper);
+  color: var(--press-midnight);
+  padding: 2rem;
+  box-shadow: 0 20px 45px -30px oklch(0.12 0.03 260 / 32%);
+}
+.archive-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.45rem;
+  background: repeating-linear-gradient(90deg, var(--press-vermilion) 0 2.5rem, var(--press-midnight) 2.5rem 5rem, var(--press-mint) 5rem 7.5rem);
+}
+.archive-kicker {
+  color: oklch(0.43 0.11 170);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.archive-title {
+  margin-top: 0.45rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.archive-deck {
+  margin-top: 0.6rem;
+  color: oklch(0.4 0.025 260);
+  font-size: 0.88rem;
+}
+.archive-ledger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.archive-row {
+  min-width: 0;
+  border: 1px solid oklch(0.19 0.035 260 / 12%);
+  border-left: 3px solid oklch(0.43 0.11 170 / 45%);
+  border-radius: 0.35rem;
+  background: var(--press-pulp);
+  padding: 0.65rem 0.8rem;
+}
+.archive-row dt {
+  color: oklch(0.43 0.11 170);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.archive-row dd {
+  margin-top: 0.3rem;
+  color: var(--press-midnight);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+.archive-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.archive-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3rem;
+  border: 1px solid oklch(0.19 0.035 260 / 16%);
+  border-radius: 0.4rem;
+  background: var(--press-pulp);
+  padding: 0.6rem 0.8rem;
+  color: var(--press-midnight);
+  font-size: 0.72rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color 180ms ease, transform 180ms ease, background-color 180ms ease;
+}
+.archive-link:hover,
+.archive-link:focus-visible {
+  border-color: oklch(0.43 0.11 170 / 70%);
+  background: var(--press-paper);
+  transform: translateY(-2px);
+}
+.archive-link:focus-visible {
+  outline: 2px solid oklch(0.43 0.11 170);
+  outline-offset: 2px;
+}
+@media (min-width: 1280px) {
+  .evidence-inspector {
+    border-left: 0;
+    padding: 1.5rem;
+  }
+}
+@media (max-width: 767px) {
+  .evidence-transition {
+    padding: 1.5rem 1rem 1rem;
+  }
+  .evidence-transition::before {
+    left: 1rem;
+  }
+  .evidence-workbench {
+    padding: 0.75rem 1rem 1rem;
+  }
+  .evidence-inspector {
+    padding: 1rem;
+  }
+  .archive-card {
+    padding: 1.5rem 1rem;
+  }
+  .archive-ledger,
+  .archive-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .archive-link {
+    transition: none;
+  }
+  .archive-link:hover,
+  .archive-link:focus-visible {
+    transform: none;
+  }
+}
