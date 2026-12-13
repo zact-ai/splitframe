@@ -1889,6 +1889,9 @@ p[data-testid="verdict-sentence"]::before {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.55rem;
 }
+.archive-swipe-hint {
+  display: none;
+}
 .archive-link {
   display: flex;
   align-items: center;
@@ -1940,6 +1943,29 @@ p[data-testid="verdict-sentence"]::before {
   .archive-ledger,
   .archive-links {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .archive-swipe-hint {
+    display: block;
+    margin-top: 1.5rem;
+    color: oklch(0.43 0.11 170);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .archive-links {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(13rem, 78%);
+    grid-template-columns: none;
+    grid-template-rows: repeat(3, minmax(3rem, auto));
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding: 0.15rem 0.15rem 0.7rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: oklch(0.43 0.11 170) var(--press-pulp);
+  }
+  .archive-link {
+    scroll-snap-align: start;
   }
 }
 @media (prefers-reduced-motion: reduce) {

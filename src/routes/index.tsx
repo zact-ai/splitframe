@@ -718,7 +718,8 @@ function Index() {
               </div>
             ))}
           </dl>
-          <div className="archive-links mt-7">
+          <p className="archive-swipe-hint">Swipe the source drawer to browse every record →</p>
+          <div className="archive-links mt-7" role="group" aria-label="Source links" tabIndex={0}>
             {(
               [
                 ...realCaseIds.map(
