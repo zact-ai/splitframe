@@ -252,7 +252,7 @@ export function MechanismStory({
                 ? `Independently confirmed ${gainText(confirmation)} in a separate five-repeat run.`
                 : isConfirmation
                   ? `The submitted first run recorded ${gainText(first)}; this confirmation is separate.`
-                  : "Prepared separate branch · not publicly handed in. Gemma remains primary."}
+                  : "Submitted on its own Halo branch. Gemma remains the primary Splitframe entry."}
             </p>
           </div>
         </div>
