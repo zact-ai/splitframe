@@ -28,7 +28,9 @@ export function Timeline({ p }: { p: Point }) {
     <div className="timeline-instrument min-w-0 py-3 sm:py-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs text-muted-foreground">ALIGNED PREPARATION CLOCKS</p>
+          <p className="text-xs text-muted-foreground">
+            MEASURED IMPRESSION / ALIGNED PREPARATION CLOCKS
+          </p>
           <h2 className="mt-2 text-2xl font-medium sm:text-4xl">Same input. Earlier finish.</h2>
         </div>
         <ScanLine className="hidden size-5 text-signal sm:block" aria-hidden="true" />

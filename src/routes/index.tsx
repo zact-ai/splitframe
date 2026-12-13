@@ -402,7 +402,7 @@ function Index() {
               variant="signal"
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="rounded-full bg-signal px-4 py-1.5 text-[13px] font-medium text-accent-foreground transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="rounded-full bg-signal px-4 py-1.5 text-[13px] font-medium text-signal-foreground transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <Upload className="size-3.5" /> Open result
             </Button>
@@ -449,7 +449,7 @@ function Index() {
           </p>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:mt-6">
+        <div className="mt-3 flex flex-nowrap items-center justify-between gap-2 sm:mt-4">
           <CaseSelector value={builtIn} onChange={chooseCase} />
           <Link
             to="/writeup"
@@ -496,7 +496,7 @@ function Index() {
           )
         )}
         <div
-          className={`grid grid-cols-[minmax(0,1fr)] items-end gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto] ${storyCase ? "mt-8 border-t border-border pt-6" : "mt-5"}`}
+          className={`evidence-transition grid grid-cols-[minmax(0,1fr)] items-end gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto] ${storyCase ? "mt-8" : "mt-5"}`}
         >
           <div className="min-w-0">
             {storyCase && (
@@ -585,7 +585,7 @@ function Index() {
         <section
           id="evidence"
           aria-label="Evidence"
-          className="mt-2 grid scroll-mt-20 items-start gap-7 sm:mt-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
+          className="evidence-workbench grid scroll-mt-20 items-start gap-7 xl:grid-cols-[minmax(0,1fr)_22rem]"
         >
           <div className="min-w-0">
             {view === "sweep" ? (

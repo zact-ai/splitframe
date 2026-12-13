@@ -67,9 +67,11 @@
   --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
   --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -83,18 +85,26 @@
 :root {
   color-scheme: dark;
   --radius: 0.875rem;
-  /* Graphite system palette: neutral blacks, system blue for selection, system red for failure. */
-  --paper: oklch(0.145 0.003 286);
-  --ink: oklch(0.975 0.002 286);
-  --vermilion: oklch(0.68 0.2 25);
-  --signal: oklch(0.76 0.13 175);
-  --surface: oklch(0.2 0.004 286);
-  --surface-2: oklch(0.25 0.005 286);
+  /* The One-Pass Press: midnight ink, warm pulp, vermilion stamps and fresh mint. */
+  --paper: oklch(0.17 0.025 260);
+  --ink: oklch(0.95 0.018 85);
+  --vermilion: oklch(0.66 0.21 28);
+  --signal: oklch(0.82 0.14 165);
+  --signal-foreground: oklch(0.19 0.035 260);
+  --surface: oklch(0.215 0.03 260);
+  --surface-2: oklch(0.26 0.035 260);
+  --press-midnight: oklch(0.19 0.035 260);
+  --press-midnight-2: oklch(0.27 0.045 260);
+  --press-pulp: oklch(0.94 0.035 85);
+  --press-paper: oklch(0.985 0.025 85);
+  --press-vermilion: oklch(0.66 0.21 28);
+  --press-mint: oklch(0.82 0.14 165);
+  --press-blue: oklch(0.37 0.07 255);
   --shadow-soft:
     0 24px 60px -20px oklch(0 0 0 / 70%), 0 0 0 0.5px oklch(1 0 0 / 10%),
     0 1px 0 oklch(1 0 0 / 7%) inset;
-  --rule: oklch(1 0 0 / 9%);
-  --grid: oklch(1 0 0 / 4.5%);
+  --rule: oklch(0.94 0.035 85 / 12%);
+  --grid: oklch(0.94 0.035 85 / 5%);
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   --background: var(--paper);
   --foreground: var(--ink);
@@ -134,16 +144,17 @@
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
-    --paper: oklch(0.985 0.002 286);
-    --ink: oklch(0.2 0.006 286);
-    --vermilion: oklch(0.56 0.21 25);
-    --signal: oklch(0.43 0.1 175);
-    --surface: oklch(1 0 0);
-    --surface-2: oklch(0.955 0.003 286);
-    --shadow-soft: 0 20px 50px -24px oklch(0.2 0.02 286 / 22%), 0 0 0 0.5px oklch(0 0 0 / 8%);
-    --rule: oklch(0 0 0 / 9%);
-    --grid: oklch(0 0 0 / 4.5%);
-    --muted-foreground: oklch(0.48 0.008 286);
+    --paper: oklch(0.955 0.025 85);
+    --ink: oklch(0.23 0.035 260);
+    --vermilion: oklch(0.56 0.21 28);
+    --signal: oklch(0.46 0.11 170);
+    --signal-foreground: oklch(0.985 0.025 85);
+    --surface: oklch(0.985 0.018 85);
+    --surface-2: oklch(0.915 0.025 85);
+    --shadow-soft: 0 20px 50px -24px oklch(0.23 0.035 260 / 22%), 0 0 0 0.5px oklch(0 0 0 / 8%);
+    --rule: oklch(0.23 0.035 260 / 13%);
+    --grid: oklch(0.23 0.035 260 / 5%);
+    --muted-foreground: oklch(0.44 0.03 260);
     --input: oklch(0 0 0 / 12%);
   }
 }
@@ -594,6 +605,1058 @@
   .current-path {
     animation: none;
     transition: none;
+  }
+}
+
+/* THE ONE-PASS PRESS — an illustrative print room driven only by challenge state. */
+.press-exhibit {
+  display: grid;
+  align-items: start;
+  gap: 1.25rem;
+}
+.press-brandline {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--muted-foreground);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.press-brandline > p {
+  color: var(--foreground);
+  font-size: 0.67rem;
+}
+.press-brandline > span:last-child {
+  margin-left: auto;
+}
+.press-brand-mark {
+  display: grid;
+  width: 1.85rem;
+  height: 1.85rem;
+  place-items: center;
+  border-radius: 0.55rem;
+  background: var(--vermilion);
+  color: var(--accent-foreground);
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: -0.03em;
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--vermilion) 45%, var(--paper));
+  transform: rotate(-4deg);
+}
+.press-title {
+  max-width: 34rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 3.5vw, 3.55rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.94;
+}
+.press-title > span {
+  display: block;
+  color: var(--vermilion);
+}
+.press-deck {
+  max-width: 29rem;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+.results-ticket {
+  --foreground: var(--press-pulp);
+  --muted-foreground: oklch(0.82 0.025 85);
+  --signal: var(--press-mint);
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--press-midnight);
+  color: var(--foreground);
+  box-shadow:
+    0 13px 28px -18px color-mix(in oklab, var(--press-midnight) 80%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--press-pulp) 10%, transparent);
+}
+.results-ticket::before,
+.results-ticket::after {
+  content: "";
+  position: absolute;
+  top: 2.25rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 999px;
+  background: var(--paper);
+}
+.results-ticket::before {
+  left: -0.4rem;
+}
+.results-ticket::after {
+  right: -0.4rem;
+}
+.results-ticket-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px dashed color-mix(in oklab, var(--press-pulp) 25%, transparent);
+  padding: 0.65rem 0.9rem;
+  color: var(--press-mint);
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.results-ticket-heading > span:last-child {
+  color: var(--muted-foreground);
+  text-align: right;
+}
+.results-ticket-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 0.8fr);
+  align-items: end;
+  gap: 0.8rem;
+  padding: 0.75rem 0.9rem 0.85rem;
+}
+.results-ticket-label {
+  color: var(--muted-foreground);
+  font-size: 0.57rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.results-ticket-gain {
+  margin-top: 0.15rem;
+  color: var(--press-mint);
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
+.results-ticket-unit {
+  margin-top: 0.25rem;
+  color: var(--press-pulp);
+  font-size: 0.6rem;
+}
+.results-ticket-confirmation {
+  border-left: 1px dashed color-mix(in oklab, var(--press-pulp) 25%, transparent);
+  padding-left: 0.8rem;
+  color: var(--press-pulp);
+  font-size: 0.67rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.results-ticket-confirmation > span {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.57rem;
+  font-weight: 400;
+}
+.press-control-kicker {
+  color: var(--vermilion);
+  font-size: 0.57rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.press-prediction h2 {
+  max-width: 27rem;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.press-choice {
+  min-height: 2.35rem;
+  border: 1px solid var(--rule);
+  padding-inline: 1rem;
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.press-choice:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.press-choice[aria-pressed="true"] {
+  outline: 2px solid color-mix(in oklab, var(--signal) 60%, transparent);
+  outline-offset: 2px;
+}
+.press-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  color: var(--muted-foreground);
+  font-size: 0.59rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.press-progress li {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.press-progress li.is-current {
+  color: var(--vermilion);
+}
+.press-progress li.is-complete {
+  color: var(--signal);
+}
+.press-progress svg {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+.press-room {
+  --foreground: var(--press-pulp);
+  --muted-foreground: oklch(0.78 0.028 85);
+  --signal: var(--press-mint);
+  --signal-foreground: var(--press-midnight);
+  --accent: var(--press-vermilion);
+  --accent-foreground: var(--press-midnight);
+  --border: color-mix(in oklab, var(--press-pulp) 14%, transparent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--press-pulp) 13%, transparent);
+  border-radius: 1.65rem;
+  background: var(--press-midnight);
+  color: var(--foreground);
+  padding: 0.85rem;
+  box-shadow:
+    0 24px 45px -28px color-mix(in oklab, var(--press-midnight) 88%, transparent),
+    0 5px 0 color-mix(in oklab, var(--press-blue) 45%, var(--press-midnight)),
+    inset 0 1px 0 color-mix(in oklab, var(--press-pulp) 9%, transparent);
+}
+.press-room::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0.28;
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--press-pulp) 16%, transparent) 0.55px,
+    transparent 0.7px
+  );
+  background-size: 6px 6px;
+  pointer-events: none;
+}
+.press-room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0 0.15rem 0.65rem;
+}
+.press-room-name {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.press-illustrative {
+  margin-top: 0.12rem;
+  color: var(--press-mint);
+  font-size: 0.56rem;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+}
+.press-audit {
+  flex-shrink: 0;
+  border: 1px solid color-mix(in oklab, var(--press-pulp) 14%, transparent);
+  color: var(--press-pulp);
+  font-size: 0.61rem;
+}
+.press-passes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.press-pass {
+  position: relative;
+  min-height: 3.15rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--press-pulp) 14%, transparent);
+  border-radius: 0.8rem;
+  background: color-mix(in oklab, var(--press-pulp) 5%, transparent);
+  padding: 0.55rem 0.65rem;
+  transition:
+    transform 480ms var(--ease-apple),
+    opacity 300ms ease,
+    border-color 300ms ease;
+}
+.press-pass > span {
+  display: block;
+  color: var(--press-mint);
+  font-size: 0.5rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.press-pass > p {
+  margin-top: 0.15rem;
+  padding-right: 3.5rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.press-pass > i {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.55rem;
+  color: var(--muted-foreground);
+  font-size: 0.42rem;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  transform: rotate(-4deg);
+}
+.press-pass.is-active {
+  border-color: color-mix(in oklab, var(--press-mint) 55%, transparent);
+  background: color-mix(in oklab, var(--press-mint) 9%, transparent);
+}
+.press-pass.is-active > i {
+  color: var(--press-mint);
+}
+.press-pass-second.is-removed {
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--press-vermilion) 60%, transparent);
+  opacity: 0.62;
+  transform: translateY(-0.35rem) rotate(1.2deg);
+}
+.press-pass-second.is-removed > span,
+.press-pass-second.is-removed > i {
+  color: var(--press-vermilion);
+}
+.press-pass-second.is-removed > p {
+  text-decoration: line-through;
+}
+.press-paper-stage {
+  position: relative;
+  height: 15.2rem;
+  margin-top: 0.55rem;
+  overflow: hidden;
+  border-block: 1px solid color-mix(in oklab, var(--press-pulp) 11%, transparent);
+  background: color-mix(in oklab, var(--press-blue) 12%, transparent);
+}
+.press-machine {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.press-route-shadow,
+.press-route,
+.press-second-route {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.press-route-shadow {
+  stroke: color-mix(in oklab, var(--press-pulp) 12%, transparent);
+  stroke-width: 12;
+}
+.press-route {
+  stroke: var(--press-mint);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  transition: stroke-dashoffset 550ms var(--ease-apple);
+}
+.press-second-route {
+  stroke: var(--press-vermilion);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  transition:
+    opacity 300ms ease,
+    transform 500ms var(--ease-apple);
+}
+.press-second-route.is-removed {
+  opacity: 0.12;
+  transform: translateY(16px);
+}
+.press-feed-tray path,
+.press-output-tray path {
+  fill: color-mix(in oklab, var(--press-pulp) 7%, var(--press-midnight-2));
+  stroke: color-mix(in oklab, var(--press-pulp) 28%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.press-body > path:first-child {
+  fill: var(--press-midnight-2);
+  stroke: color-mix(in oklab, var(--press-pulp) 24%, transparent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.press-top-beam {
+  fill: var(--press-vermilion);
+}
+.press-window {
+  fill: color-mix(in oklab, var(--press-midnight) 88%, transparent);
+  stroke: color-mix(in oklab, var(--press-pulp) 18%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.press-body-seam {
+  fill: none;
+  stroke: color-mix(in oklab, var(--press-pulp) 18%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.press-bolt {
+  fill: var(--press-pulp);
+  opacity: 0.65;
+}
+.press-roller {
+  transform: rotate(var(--roller-turn));
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 560ms var(--ease-apple);
+}
+.press-roller > circle:first-child {
+  fill: var(--press-blue);
+  stroke: var(--press-pulp);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.press-roller-core {
+  fill: var(--press-midnight);
+  stroke: color-mix(in oklab, var(--press-pulp) 40%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.press-roller > path {
+  fill: none;
+  stroke: color-mix(in oklab, var(--press-pulp) 60%, transparent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.press-roller-pin {
+  fill: var(--press-mint);
+}
+.press-machine-lever {
+  transform: rotate(var(--machine-lever-turn));
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  transition: transform 400ms var(--ease-apple);
+}
+.press-machine-lever > path {
+  fill: none;
+  stroke: var(--press-pulp);
+  stroke-width: 8;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.press-lever-knob {
+  fill: var(--press-vermilion);
+}
+.press-lever-joint {
+  fill: var(--press-mint);
+}
+.press-reject-bin path {
+  fill: color-mix(in oklab, var(--press-vermilion) 14%, var(--press-midnight));
+  stroke: color-mix(in oklab, var(--press-vermilion) 65%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.press-stage-label {
+  position: absolute;
+  z-index: 3;
+  color: var(--muted-foreground);
+  font-size: 0.45rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.press-stage-source {
+  top: 0.25rem;
+  left: 0.3rem;
+}
+.press-stage-output {
+  right: 0.3rem;
+  bottom: 0.2rem;
+}
+.press-bin-label {
+  position: absolute;
+  z-index: 3;
+  bottom: 0.3rem;
+  left: 43%;
+  color: var(--press-vermilion);
+  font-size: 0.4rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.press-document {
+  position: absolute;
+  z-index: 4;
+  left: var(--doc-x);
+  top: var(--doc-y);
+  width: 10.5%;
+  height: 3.35rem;
+  border: 1px solid color-mix(in oklab, var(--press-midnight) 22%, transparent);
+  border-radius: 0.4rem;
+  background: var(--press-paper);
+  color: var(--press-midnight);
+  padding: 0.45rem;
+  opacity: var(--doc-opacity);
+  box-shadow:
+    0 6px 0 color-mix(in oklab, var(--press-blue) 22%, transparent),
+    0 11px 15px -10px color-mix(in oklab, var(--press-midnight) 90%, transparent);
+  transform: rotate(var(--doc-rotate));
+  transition:
+    left 560ms var(--ease-apple) var(--doc-delay),
+    top 560ms var(--ease-apple) var(--doc-delay),
+    opacity 300ms ease var(--doc-delay),
+    transform 560ms var(--ease-apple) var(--doc-delay),
+    background-color 200ms ease;
+}
+.press-document::before {
+  content: "";
+  position: absolute;
+  inset: 0.22rem;
+  border: 1px solid color-mix(in oklab, var(--press-blue) 18%, transparent);
+  border-radius: 0.25rem;
+  pointer-events: none;
+}
+.press-document-b,
+.press-document-e {
+  background: color-mix(in oklab, var(--press-mint) 20%, var(--press-paper));
+}
+.press-document-c,
+.press-document-f {
+  background: color-mix(in oklab, var(--press-vermilion) 13%, var(--press-paper));
+}
+.press-document-fold {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 0.75rem;
+  height: 0.75rem;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  border-radius: 0 0.3rem 0 0;
+  background: color-mix(in oklab, var(--press-blue) 24%, transparent);
+}
+.press-document-id {
+  position: relative;
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.press-document-lines {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.75rem;
+  left: 0.45rem;
+  display: grid;
+  gap: 0.2rem;
+}
+.press-document-lines i {
+  display: block;
+  height: 2px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--press-blue) 48%, transparent);
+}
+.press-document-lines i:nth-child(2) {
+  width: 72%;
+}
+.press-document-lines i:nth-child(3) {
+  width: 44%;
+}
+.press-document-register {
+  position: absolute;
+  right: 0.35rem;
+  bottom: 0.18rem;
+  color: color-mix(in oklab, var(--press-midnight) 62%, transparent);
+  font-size: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.press-document-rejected {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--press-vermilion);
+  transform: translate(-50%, -50%);
+}
+.press-document.is-rejected {
+  border-color: var(--press-vermilion);
+  background: color-mix(in oklab, var(--press-vermilion) 22%, var(--press-paper));
+}
+.press-reject-stamp {
+  position: absolute;
+  z-index: 8;
+  top: 47%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 5.6rem;
+  height: 3.25rem;
+  border: 3px double var(--press-vermilion);
+  border-radius: 0.45rem;
+  background: color-mix(in oklab, var(--press-midnight) 80%, transparent);
+  color: var(--press-vermilion);
+  font-size: 0.55rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  text-align: center;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  animation: press-stamp 460ms var(--ease-apple) both;
+  pointer-events: none;
+}
+.press-reject-stamp > span {
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+}
+@keyframes press-stamp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -90%) rotate(-13deg) scale(1.65);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-8deg) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-8deg) scale(1);
+  }
+}
+.press-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-height: 2.65rem;
+  padding: 0.55rem 0.2rem 0.35rem;
+  color: var(--muted-foreground);
+  font-size: 0.58rem;
+  line-height: 1.4;
+}
+.press-caption strong {
+  color: var(--foreground);
+  font-weight: 650;
+}
+.press-caption-pin {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.18rem;
+  border-radius: 50%;
+  background: var(--press-vermilion);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--press-vermilion) 13%, transparent);
+}
+.press-playback {
+  border-top: 1px dashed color-mix(in oklab, var(--press-pulp) 20%, transparent);
+  padding-top: 0.5rem;
+}
+.press-playback-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.press-route-switch {
+  display: flex;
+  gap: 0.2rem;
+  border-radius: 0.65rem;
+  background: color-mix(in oklab, var(--press-pulp) 7%, transparent);
+  padding: 0.2rem;
+}
+.press-route-switch button {
+  min-height: 1.8rem;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.59rem;
+}
+.press-route-switch button[aria-pressed="true"] {
+  background: var(--press-pulp);
+  color: var(--press-midnight);
+}
+.press-step-count {
+  color: var(--muted-foreground);
+  font-size: 0.52rem;
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+.press-range {
+  display: block;
+  accent-color: var(--press-mint);
+}
+.press-stage-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+.press-stage-buttons button {
+  border-radius: 999px;
+  padding: 0.15rem 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.51rem;
+}
+.press-stage-buttons button[aria-current="step"] {
+  background: color-mix(in oklab, var(--press-mint) 15%, transparent);
+  color: var(--press-mint);
+}
+.press-stage-buttons button:focus-visible,
+.press-choice:focus-visible,
+.press-lever-button:focus-visible {
+  outline: 2px solid var(--press-mint);
+  outline-offset: 2px;
+}
+.press-control-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+.press-small-controls {
+  display: flex;
+  gap: 0.1rem;
+}
+.press-small-controls button {
+  padding-inline: 0.45rem;
+  color: var(--muted-foreground);
+  font-size: 0.56rem;
+}
+.press-lever-button {
+  min-height: 2.75rem;
+  border-radius: 0.85rem;
+  background: var(--press-vermilion);
+  color: var(--press-midnight);
+  padding-inline: 0.85rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 750;
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--press-vermilion) 50%, var(--press-midnight));
+}
+.press-lever-button:hover {
+  background: color-mix(in oklab, var(--press-vermilion) 88%, var(--press-pulp));
+}
+.press-lever-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--press-vermilion) 50%, var(--press-midnight));
+}
+.press-lever-icon {
+  position: relative;
+  width: 1rem;
+  height: 1.35rem;
+  border-left: 2px solid currentColor;
+  transform: rotate(-25deg);
+  transform-origin: bottom;
+}
+.press-lever-icon > i {
+  position: absolute;
+  top: -0.15rem;
+  left: -0.35rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.press-lever-button:active .press-lever-icon {
+  transform: rotate(22deg);
+}
+.press-next-route {
+  min-height: 2.75rem;
+  border-radius: 0.85rem;
+  background: var(--press-mint);
+  color: var(--press-midnight);
+  font-size: 0.65rem;
+}
+.press-order-ticket {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.7rem;
+  border: 1px dashed color-mix(in oklab, var(--press-mint) 60%, transparent);
+  border-radius: 0.85rem;
+  background: color-mix(in oklab, var(--press-mint) 8%, transparent);
+  padding: 0.65rem;
+}
+.press-order-stamp {
+  border: 2px solid var(--press-mint);
+  border-radius: 0.4rem;
+  padding: 0.35rem;
+  color: var(--press-mint);
+  font-size: 0.53rem;
+  font-weight: 850;
+  letter-spacing: 0.07em;
+  line-height: 1.05;
+  text-align: center;
+  transform: rotate(-5deg);
+}
+.press-order-ticket p {
+  color: var(--muted-foreground);
+  font-size: 0.55rem;
+}
+.press-order-ticket h3 {
+  margin-block: 0.12rem;
+  color: var(--press-pulp);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+}
+.press-order-ticket button {
+  color: var(--press-mint);
+  font-size: 0.55rem;
+}
+.press-measured-ticket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+  border-radius: 0.85rem;
+  background: var(--press-pulp);
+  color: var(--press-midnight);
+  padding: 0.75rem;
+}
+.press-measured-ticket p {
+  font-size: 0.52rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.press-measured-ticket .press-measured-values {
+  margin-top: 0.2rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  text-transform: none;
+}
+.press-measured-values > span {
+  font-family: var(--font-sans);
+  font-size: 0.55rem;
+  font-weight: 500;
+}
+.press-measured-ticket .press-measured-source {
+  margin-top: 0.15rem;
+  opacity: 0.65;
+  font-size: 0.46rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.press-measured-ticket button {
+  flex-shrink: 0;
+  background: var(--press-midnight);
+  color: var(--press-pulp);
+}
+
+/* The print room hands off to one continuous evidence workbench, not generic cards. */
+.evidence-transition {
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+  border-radius: 1.6rem 1.6rem 0 0;
+  background: var(--surface);
+  padding: 1.25rem 1.35rem 1rem;
+}
+.evidence-transition h2 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.evidence-workbench {
+  position: relative;
+  border: 1px solid var(--rule);
+  border-radius: 0 0 1.6rem 1.6rem;
+  background: var(--surface);
+  padding: 0.5rem 1.35rem 1.35rem;
+  box-shadow: var(--shadow-soft);
+}
+.evidence-workbench::before {
+  content: "SOURCE JSON / MEASURED EVIDENCE";
+  position: absolute;
+  top: 0;
+  right: 1.5rem;
+  border-radius: 0 0 0.45rem 0.45rem;
+  background: color-mix(in oklab, var(--signal) 14%, var(--surface));
+  padding: 0.28rem 0.55rem;
+  color: var(--signal);
+  font-size: 0.47rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+.timeline-instrument {
+  padding-block: 1rem;
+}
+.timeline-instrument h2 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.timeline-base {
+  background: color-mix(in oklab, var(--ink) 14%, var(--surface));
+  border-inline-end: 3px solid var(--ink);
+  border-radius: 0.45rem 0 0 0.45rem;
+}
+.timeline-patch {
+  background: color-mix(in oklab, var(--signal) 25%, var(--surface));
+  border-inline-end: 3px solid var(--signal);
+  border-radius: 0.45rem 0 0 0.45rem;
+}
+.evidence-inspector {
+  border-top: 1px dashed var(--rule);
+  padding-top: 1.25rem;
+}
+.evidence-inspector > div:first-child h2 {
+  font-family: var(--font-display);
+}
+@media (min-width: 1024px) {
+  .press-exhibit {
+    grid-template-columns: minmax(19rem, 0.76fr) minmax(0, 1.34fr);
+    gap: 1.4rem;
+  }
+}
+@media (min-width: 1280px) {
+  .evidence-inspector {
+    border-top: 0;
+    border-left: 1px dashed var(--rule);
+    padding-top: 1rem;
+    padding-left: 1.5rem;
+  }
+}
+@media (max-width: 639px) {
+  .press-brandline > span:last-child {
+    display: none;
+  }
+  .press-title {
+    font-size: 2.2rem;
+    line-height: 0.9;
+  }
+  .press-deck {
+    display: none;
+  }
+  .press-intro .results-ticket,
+  .press-prediction {
+    margin-top: 0.75rem;
+  }
+  .results-ticket-heading {
+    padding: 0.5rem 0.75rem;
+  }
+  .results-ticket-body {
+    padding: 0.6rem 0.75rem 0.65rem;
+  }
+  .results-ticket-confirmation {
+    font-size: 0.6rem;
+  }
+  .press-prediction h2 {
+    font-size: 1rem;
+  }
+  .press-prediction .press-choice {
+    min-height: 2.15rem;
+  }
+  .press-progress {
+    display: none;
+  }
+  .results-ticket-body {
+    grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.75fr);
+  }
+  .results-ticket-gain {
+    font-size: 2.35rem;
+  }
+  .results-ticket-heading > span:last-child {
+    display: none;
+  }
+  .press-room {
+    border-radius: 1.25rem;
+    padding: 0.65rem;
+  }
+  .press-room-header {
+    align-items: flex-start;
+  }
+  .press-audit {
+    max-width: 7rem;
+    white-space: normal;
+    line-height: 1.1;
+  }
+  .press-pass > p {
+    padding-right: 0;
+    font-size: 0.57rem;
+  }
+  .press-pass > i {
+    position: static;
+    display: block;
+    margin-top: 0.2rem;
+  }
+  .press-paper-stage {
+    height: 19rem;
+  }
+  .press-machine {
+    opacity: 0.65;
+  }
+  .press-document {
+    left: var(--doc-mobile-x);
+    top: var(--doc-mobile-y);
+    width: 20%;
+    height: 3rem;
+    padding: 0.4rem;
+  }
+  .press-document-id {
+    font-size: 0.9rem;
+  }
+  .press-document-lines {
+    right: 0.4rem;
+    left: 0.4rem;
+  }
+  .press-bin-label {
+    left: 37%;
+  }
+  .press-caption {
+    min-height: 3.4rem;
+    font-size: 0.57rem;
+  }
+  .press-control-dock {
+    flex-wrap: wrap;
+  }
+  .press-lever-button {
+    order: -1;
+    width: 100%;
+    min-height: 3rem;
+  }
+  .press-next-route {
+    width: 100%;
+  }
+  .press-order-ticket {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .press-order-ticket button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .press-measured-ticket {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .evidence-transition {
+    padding: 1rem;
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+  .evidence-workbench {
+    padding: 0.25rem 1rem 1rem;
+    border-radius: 0 0 1.25rem 1.25rem;
+  }
+  .evidence-workbench::before {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .press-document,
+  .press-pass,
+  .press-route,
+  .press-second-route,
+  .press-roller,
+  .press-machine-lever,
+  .press-lever-button,
+  .press-lever-icon {
+    animation: none;
+    transition: none;
+  }
+  .press-reject-stamp {
+    animation: none;
   }
 }
 

@@ -157,7 +157,7 @@ export function Sweep({ result, active, band, onPick, onFailure }: Props) {
         <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
           {pts.map((p, i) => (
             <div key={p.key} className="relative flex items-center justify-center">
-              <span className={`relative z-10 rounded-full px-2.5 py-1 text-[13px] font-semibold tabular-nums transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none ${i === active ? "bg-signal text-accent-foreground shadow-[0_6px_18px_-6px_var(--signal)] scale-110" : "bg-background text-muted-foreground ring-1 ring-foreground/10 group-hover:text-foreground"}`}>
+              <span className={`relative z-10 rounded-full px-2.5 py-1 text-[13px] font-semibold tabular-nums transition-all duration-300 ease-(--ease-apple) motion-reduce:transition-none ${i === active ? "bg-signal text-signal-foreground shadow-[0_6px_18px_-6px_var(--signal)] scale-110" : "bg-background text-muted-foreground ring-1 ring-foreground/10 group-hover:text-foreground"}`}>
                 {pointLabel(p)}
               </span>
             </div>

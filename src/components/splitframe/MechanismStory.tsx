@@ -7,30 +7,30 @@ import type { HaloResult } from "@/lib/halo";
 const DOCUMENTS = ["A", "B", "C", "D", "E", "F", "G", "H"] as const;
 const REJECTED = new Set(["C", "F"]);
 const RETAINED = DOCUMENTS.filter((id) => !REJECTED.has(id));
-const ROTATIONS = [-4, 2, -1, 3, -2, 4, 1, -3];
+const ROTATIONS = [-5, 3, -2, 4, -3, 5, 2, -4];
 
 const STAGES = {
   baseline: [
     {
-      short: "Source",
-      title: "The corpus is ready",
+      short: "Feed",
+      title: "Load the source stack",
       description:
         "Eight fixed strips illustrate 100,000 real source documents. This drawing carries no benchmark timing.",
     },
     {
-      short: "Tokenize",
-      title: "Pass 1 tokenizes every document",
+      short: "Map",
+      title: "Pass 1 prints every document",
       description:
-        "Every strip travels through the map pass. Rejected strips still continue to the separate corpus-wide filter.",
+        "Every strip travels through the tokenization map. Rejected strips still continue to the separate corpus-wide filter.",
     },
     {
       short: "Filter",
-      title: "Pass 2 traverses the corpus again",
+      title: "Pass 2 crosses the corpus again",
       description:
-        "A separate rejection filter removes C and F. The other six strips keep their original order.",
+        "The separate rejection stamp removes C and F. The other six strips keep their original order.",
     },
     {
-      short: "Packed output",
+      short: "Output",
       title: "The retained documents reach packing",
       description:
         "Packing receives A, B, D, E, G, H in that order. The separate filter required a second traversal.",
@@ -38,20 +38,20 @@ const STAGES = {
   ],
   patch: [
     {
-      short: "Source",
-      title: "The same corpus is ready",
+      short: "Feed",
+      title: "Load the same source stack",
       description:
         "Start with the same eight illustrative strips. Nothing about their order or contents changes at intake.",
     },
     {
-      short: "Tokenize + reject",
-      title: "One batched map does both jobs",
+      short: "Map + reject",
+      title: "One impression does both jobs",
       description:
-        "Tokenization and rejection happen together. C and F leave here, so no separate corpus-wide filter follows.",
+        "Batched tokenization and rejection happen together. C and F leave here, so the second pass is lifted away.",
     },
     {
-      short: "Packed output",
-      title: "The patched route reaches packing",
+      short: "Output",
+      title: "The one-pass route reaches packing",
       description:
         "Inspect the retained strips, then compare this output with the baseline route you already ran.",
     },
@@ -71,32 +71,33 @@ function documentPosition(id: string, index: number, path: Path, step: number) {
   const retainedIndex = RETAINED.indexOf(id as (typeof RETAINED)[number]);
   const rejected = REJECTED.has(id) && step >= 1 && (path === "patch" || step >= 2);
   const output = step === last && !rejected;
-  let x = 1.5 + index * 12.1;
-  let y = 9 + (index % 2) * 3;
+  let x = 3 + (index % 4) * 11.5;
+  let y = 10 + Math.floor(index / 4) * 24;
   let mobileX = 2 + (index % 4) * 24;
-  let mobileY = 5 + Math.floor(index / 4) * 20;
+  let mobileY = 8 + Math.floor(index / 4) * 22;
   let opacity = 1;
   let position = "intake";
 
   if (step > 0 && !output) {
     position = rejected ? "rejected" : "transit";
     x = 2.5 + index * 12;
-    y = 39 + (index % 3) * 3;
+    y = 43 + (index % 2) * 3;
     mobileX = 3 + (index % 4) * 24;
-    mobileY = 35 + Math.floor(index / 4) * 18 + (index % 2) * 2;
+    mobileY = 38 + Math.floor(index / 4) * 21 + (index % 2) * 2;
   }
   if (rejected) {
-    x += index % 2 ? 5 : -4;
-    y = 82;
-    mobileY = 86;
-    opacity = 0;
+    x = index === 2 ? 42 : 55;
+    y = 79;
+    mobileX = index === 2 ? 28 : 53;
+    mobileY = 80;
+    opacity = 0.5;
   }
   if (output) {
     position = "output";
-    x = 4 + retainedIndex * 15.5;
-    y = 62 + (retainedIndex % 2) * 2;
+    x = 24 + retainedIndex * 12;
+    y = 70 + (retainedIndex % 2) * 2;
     mobileX = 3 + (retainedIndex % 3) * 31;
-    mobileY = 61 + Math.floor(retainedIndex / 3) * 20;
+    mobileY = 66 + Math.floor(retainedIndex / 3) * 18;
   }
 
   return {
@@ -108,8 +109,8 @@ function documentPosition(id: string, index: number, path: Path, step: number) {
       "--doc-mobile-x": `${mobileX}%`,
       "--doc-mobile-y": `${mobileY}%`,
       "--doc-opacity": opacity,
-      "--doc-rotate": `${output ? (ROTATIONS[index] ?? 0) * 0.25 : (ROTATIONS[index] ?? 0)}deg`,
-      "--doc-delay": `${index * 20}ms`,
+      "--doc-rotate": `${output ? (ROTATIONS[index] ?? 0) * 0.35 : (ROTATIONS[index] ?? 0)}deg`,
+      "--doc-delay": `${index * 22}ms`,
     } as CSSProperties,
   };
 }
@@ -128,7 +129,7 @@ function DocumentStrip({
   const current = documentPosition(id, index, path, step);
   return (
     <div
-      className={`doc-strip ${current.rejected ? "is-rejected" : ""}`}
+      className={`press-document press-document-${id.toLowerCase()} ${current.rejected ? "is-rejected" : ""}`}
       style={current.style}
       data-testid={`paper-document-${id}`}
       data-document={id}
@@ -136,16 +137,99 @@ function DocumentStrip({
       data-rejected={current.rejected ? "true" : "false"}
       aria-hidden="true"
     >
-      <span className="doc-fold" />
-      <span className="doc-id">{id}</span>
-      <span className="doc-lines">
+      <span className="press-document-fold" />
+      <span className="press-document-id">{id}</span>
+      <span className="press-document-lines">
         <i />
         <i />
         <i />
       </span>
-      <span className="doc-register">{String(index + 1).padStart(2, "0")}</span>
-      {current.rejected && <X className="doc-rejected-mark" />}
+      <span className="press-document-register">{String(index + 1).padStart(2, "0")}</span>
+      {current.rejected && <X className="press-document-rejected" />}
     </div>
+  );
+}
+
+function PressMachine({ path, step }: { path: Path; step: number }) {
+  const last = path === "baseline" ? 3 : 2;
+  const progress = (step / last) * 100;
+  const rejecting = (path === "patch" && step === 1) || (path === "baseline" && step === 2);
+  return (
+    <>
+      <svg
+        className="press-machine"
+        viewBox="0 0 800 360"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          className="press-route-shadow"
+          d="M 34 190 C 170 88, 322 274, 472 164 S 682 120, 770 244"
+        />
+        <path
+          className="press-route"
+          pathLength={100}
+          d="M 34 190 C 170 88, 322 274, 472 164 S 682 120, 770 244"
+          style={{ strokeDashoffset: 100 - progress }}
+        />
+        <path
+          className={`press-second-route ${path === "patch" ? "is-removed" : ""}`}
+          d="M 92 278 C 264 334, 528 326, 716 268"
+        />
+        <g className="press-feed-tray">
+          <path d="M18 112 H166 L150 262 H34 Z" />
+          <path d="M29 262 H157 L174 282 H14 Z" />
+        </g>
+        <g className="press-output-tray">
+          <path d="M586 216 H778 L766 292 H600 Z" />
+          <path d="M580 292 H780 L764 310 H596 Z" />
+        </g>
+        <g className="press-body">
+          <path d="M202 62 Q202 38 226 38 H574 Q598 38 598 62 V254 Q598 278 574 278 H226 Q202 278 202 254 Z" />
+          <rect x="224" y="60" width="352" height="38" rx="19" className="press-top-beam" />
+          <rect x="236" y="116" width="328" height="120" rx="28" className="press-window" />
+          <path d="M222 252 H578" className="press-body-seam" />
+          <circle cx="246" cy="79" r="5" className="press-bolt" />
+          <circle cx="554" cy="79" r="5" className="press-bolt" />
+        </g>
+        <g
+          className="press-roller press-roller-left"
+          style={{ "--roller-turn": `${step * 120}deg` } as CSSProperties}
+        >
+          <circle cx="344" cy="176" r="45" />
+          <circle cx="344" cy="176" r="31" className="press-roller-core" />
+          <path d="M344 134 V218 M302 176 H386 M314 146 L374 206 M374 146 L314 206" />
+          <circle cx="344" cy="176" r="8" className="press-roller-pin" />
+        </g>
+        <g
+          className="press-roller press-roller-right"
+          style={{ "--roller-turn": `${step * -120}deg` } as CSSProperties}
+        >
+          <circle cx="462" cy="176" r="45" />
+          <circle cx="462" cy="176" r="31" className="press-roller-core" />
+          <path d="M462 134 V218 M420 176 H504 M432 146 L492 206 M492 146 L432 206" />
+          <circle cx="462" cy="176" r="8" className="press-roller-pin" />
+        </g>
+        <g
+          className="press-machine-lever"
+          style={{ "--machine-lever-turn": step > 0 ? "13deg" : "-9deg" } as CSSProperties}
+        >
+          <path d="M584 116 L650 54" />
+          <circle cx="654" cy="50" r="17" className="press-lever-knob" />
+          <circle cx="584" cy="116" r="11" className="press-lever-joint" />
+        </g>
+        <g className="press-reject-bin">
+          <path d="M326 292 H484 L468 342 H342 Z" />
+          <path d="M354 306 H456" />
+        </g>
+      </svg>
+      {rejecting && (
+        <div key={`${path}-${step}`} className="press-reject-stamp" aria-hidden="true">
+          <span>C + F</span>
+          REJECTED
+        </div>
+      )}
+    </>
   );
 }
 
@@ -153,31 +237,21 @@ function PaperCurrent({ path, step }: { path: Path; step: number }) {
   const last = path === "baseline" ? 3 : 2;
   const progress = (step / last) * 100;
   return (
-    <div className="paper-stage" data-testid="paper-current" data-progress={progress}>
-      <svg
-        className="paper-current-lines"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          className="current-path current-path-primary"
-          pathLength={100}
-          d="M 1 18 C 22 2, 42 44, 64 42 S 84 62, 98 73"
-          style={{ strokeDashoffset: 100 - progress }}
-        />
-        <path
-          className={`current-path current-path-secondary ${path === "patch" ? "is-removed" : ""}`}
-          pathLength={100}
-          d="M 2 45 C 27 30, 50 82, 97 78"
-          style={{
-            strokeDashoffset: path === "baseline" ? 100 - Math.max(0, step - 1) * 50 : 100,
-          }}
-        />
-      </svg>
-      <p className="paper-stage-label paper-stage-source">Source · 8 fixed strips</p>
-      <p className="paper-stage-label paper-stage-output">
-        {step === last ? "Packed output · retained order" : "Packed output · waiting"}
+    <div
+      className="press-paper-stage"
+      data-testid="paper-current"
+      data-progress={progress}
+      data-reject-event={
+        (path === "patch" && step === 1) || (path === "baseline" && step === 2) ? "true" : "false"
+      }
+    >
+      <PressMachine path={path} step={step} />
+      <p className="press-stage-label press-stage-source">Feed · 8 fixed strips</p>
+      <p className="press-stage-label press-stage-output">
+        {step === last ? "Packed · A B D E G H" : "Packed output · waiting"}
+      </p>
+      <p className="press-bin-label" aria-hidden="true">
+        Rejected strips
       </p>
       {DOCUMENTS.map((id, index) => (
         <DocumentStrip key={id} id={id} index={index} path={path} step={step} />
@@ -186,7 +260,7 @@ function PaperCurrent({ path, step }: { path: Path; step: number }) {
   );
 }
 
-/** A fixed illustrative teaching model. It never derives or invents benchmark measurements. */
+/** A fixed illustrative print-room metaphor. It never derives or invents benchmark measurements. */
 export function MechanismStory({
   caseId,
   result,
@@ -260,11 +334,11 @@ export function MechanismStory({
         : "done";
 
   return (
-    <div className="entry-story">
+    <div className="entry-story one-pass-press">
       <section
         id="mechanism"
         aria-labelledby="mechanism-title"
-        className="story-exhibit mt-3 scroll-mt-20 sm:mt-5"
+        className="press-exhibit mt-3 scroll-mt-20 sm:mt-4"
         data-testid="mechanism"
         data-mode={path}
         data-step={step}
@@ -272,51 +346,59 @@ export function MechanismStory({
         data-baseline-complete={completed.baseline}
         data-patch-complete={completed.patch}
       >
-        <div className="story-console min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-signal">
-            CPU packed raw-text preparation
-          </p>
-          <h1 id="story-title" className="story-title mt-2 font-medium tracking-[-0.055em]">
-            100,000 <span className="block">documents.</span>
-            <span className="block text-signal">One pass, not two.</span>
+        <div className="press-intro min-w-0">
+          <div className="press-brandline">
+            <span className="press-brand-mark" aria-hidden="true">
+              OP
+            </span>
+            <p>The One-Pass Press</p>
+            <span>Print room · 01</span>
+          </div>
+          <h1 id="story-title" className="press-title mt-3">
+            100,000 documents.
+            <span>One pass, not two.</span>
           </h1>
-          <p className="story-deck mt-3 max-w-md text-[13px] leading-relaxed text-muted-foreground">
-            Tokenization and rejection now share one map pass. Predict what that changes, then
-            choreograph both routes yourself.
+          <p className="press-deck mt-3">
+            Halo’s CPU preparation now tokenizes and rejects in one map pass. Make a prediction,
+            then run both routes through the press.
           </p>
 
-          <div
-            className="story-result mt-4 flex flex-wrap items-end gap-x-5 gap-y-2 border-y border-border py-3"
-            aria-label="Recorded result"
-          >
-            <div>
-              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                {isFirst
-                  ? "Submitted Gemma · first official run"
-                  : isConfirmation
-                    ? "Independent Gemma confirmation"
-                    : `${caseLabels[caseId].split(" / ")[0]} · ${caseTracks[caseId]}`}
-              </p>
-              <p className="mt-0.5 text-[2.65rem] font-medium leading-none tracking-[-0.05em] text-signal">
-                {gainText(result)}
-              </p>
-              <p className="mt-1 text-[11px] font-medium">input rows/s · outside timing noise</p>
+          <div className="results-ticket mt-4" aria-label="Official results ticket">
+            <div className="results-ticket-heading">
+              <span>Official measurement</span>
+              <span>Five repeats / source JSON</span>
             </div>
-            <p className="max-w-48 pb-0.5 text-[11px] leading-relaxed text-muted-foreground">
-              {isFirst
-                ? `Independently confirmed ${gainText(confirmation)} in a separate five-repeat run.`
-                : isConfirmation
-                  ? `The submitted first run recorded ${gainText(first)}; this confirmation is separate.`
-                  : "Submitted on its own Halo branch. Gemma remains the primary Splitframe entry."}
-            </p>
+            <div className="results-ticket-body">
+              <div>
+                <p className="results-ticket-label">
+                  {isFirst
+                    ? "Submitted Gemma · first official run"
+                    : isConfirmation
+                      ? "Independent Gemma confirmation"
+                      : `${caseLabels[caseId].split(" / ")[0]} · ${caseTracks[caseId]}`}
+                </p>
+                <p className="results-ticket-gain">{gainText(result)}</p>
+                <p className="results-ticket-unit">input rows/s · outside timing noise</p>
+              </div>
+              <p className="results-ticket-confirmation">
+                {isFirst
+                  ? `Independent confirmation ${gainText(confirmation)}`
+                  : isConfirmation
+                    ? `Submitted first run ${gainText(first)}`
+                    : `Gemma first ${gainText(first)} · confirmation ${gainText(confirmation)}`}
+                <span>
+                  {isFirst || isConfirmation
+                    ? "Separate run. Same ordered packed output."
+                    : "Public separate track. Gemma remains primary."}
+                </span>
+              </p>
+            </div>
           </div>
 
-          <div className="prediction-prompt mt-4">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              30-second order challenge
-            </p>
-            <h2 id="mechanism-title" className="mt-1 text-xl font-medium tracking-tight">
-              Will the retained order change?
+          <div className="press-prediction mt-4">
+            <p className="press-control-kicker">Your prediction · before the rollers turn</p>
+            <h2 id="mechanism-title" className="mt-1">
+              Does removing a pass change the retained order?
             </h2>
             <div
               className="mt-2.5 flex flex-wrap gap-2"
@@ -329,9 +411,9 @@ export function MechanismStory({
                 aria-label="The order changes"
                 aria-pressed={prediction === "changed"}
                 onClick={() => setPrediction("changed")}
-                className="rounded-full aria-pressed:bg-foreground/10 aria-pressed:text-foreground"
+                className="press-choice rounded-full"
               >
-                Changes
+                It changes
               </Button>
               <Button
                 type="button"
@@ -339,9 +421,9 @@ export function MechanismStory({
                 aria-label="The order stays the same"
                 aria-pressed={prediction === "same"}
                 onClick={() => setPrediction("same")}
-                className="rounded-full"
+                className="press-choice rounded-full"
               >
-                Stays the same <ArrowRight />
+                It stays put <ArrowRight />
               </Button>
             </div>
             <p className="sr-only" aria-live="polite">
@@ -352,61 +434,67 @@ export function MechanismStory({
           </div>
 
           <ol
-            className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px]"
+            className="press-progress mt-3"
             aria-label="Challenge progress"
             data-testid="challenge-progress"
           >
             {[
               ["predict", "1 Predict"],
-              ["baseline", "2 Baseline"],
-              ["patch", "3 Patch"],
+              ["baseline", "2 Two-pass"],
+              ["patch", "3 One-pass"],
             ].map(([id, label]) => (
               <li
                 key={id}
                 aria-current={phase === id ? "step" : undefined}
                 className={
                   phase === id
-                    ? "font-semibold text-signal"
+                    ? "is-current"
                     : phase === "done" ||
                         (id === "predict" && unlocked) ||
                         (id === "baseline" && completed.baseline)
-                      ? "text-foreground"
-                      : "text-muted-foreground"
+                      ? "is-complete"
+                      : ""
                 }
               >
                 {label}
                 {(id === "predict" && unlocked) ||
                 (id === "baseline" && completed.baseline) ||
                 (id === "patch" && completed.patch) ? (
-                  <Check className="ml-1 inline size-3 text-signal" aria-hidden="true" />
+                  <Check aria-hidden="true" />
                 ) : null}
               </li>
             ))}
           </ol>
         </div>
 
-        <div className="exhibit-canvas min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <p className="text-[10px] font-semibold text-signal">
-              Illustrative mechanism — not benchmark timing
-            </p>
-            <Button asChild variant="instrument" size="sm" className="rounded-full text-signal">
+        <div className="press-room min-w-0" data-testid="one-pass-press">
+          <div className="press-room-header">
+            <div>
+              <p className="press-room-name">The preparation press</p>
+              <p className="press-illustrative">Illustrative mechanism — not benchmark timing</p>
+            </div>
+            <Button asChild variant="instrument" size="sm" className="press-audit rounded-full">
               <a href="#evidence" onClick={onAudit}>
                 Audit measurement <ArrowDown />
               </a>
             </Button>
           </div>
 
-          <div className="mt-2 grid grid-cols-2 gap-2" aria-label="Corpus traversals">
-            <div className={`traversal ${step >= 1 ? "is-active" : ""}`}>
-              <span>01</span>
-              <p>{path === "baseline" ? "Tokenization map" : "Batched tokenize + reject"}</p>
+          <div className="press-passes" aria-label="Corpus traversals">
+            <div className={`press-pass ${step >= 1 ? "is-active" : ""}`}>
+              <span>Pass 01</span>
+              <p>{path === "baseline" ? "Tokenization map" : "Batched map + reject"}</p>
+              <i aria-hidden="true">INKED</i>
             </div>
             <div
-              className={`traversal ${path === "patch" ? "is-removed" : step >= 2 ? "is-active" : ""}`}
+              className={`press-pass press-pass-second ${path === "patch" ? "is-removed" : step >= 2 ? "is-active" : ""}`}
+              data-second-pass={path === "patch" ? "removed" : "present"}
             >
-              {path === "patch" ? <X /> : <span>02</span>}
-              <p>{path === "patch" ? "No second traversal" : "Separate rejection filter"}</p>
+              <span>Pass 02</span>
+              <p>{path === "patch" ? "Second traversal removed" : "Separate rejection filter"}</p>
+              <i aria-hidden="true">
+                {path === "patch" ? "LIFTED AWAY" : step >= 2 ? "INKED" : "WAITING"}
+              </i>
             </div>
           </div>
 
@@ -423,27 +511,16 @@ export function MechanismStory({
             {path}. {stage.title}. {stage.description}
           </p>
 
-          {!challengeComplete && (
-            <div className="canvas-caption mt-1 flex items-start gap-3 border-t border-border/70 pt-2.5">
-              <span className="mt-1 size-2 shrink-0 rounded-full bg-signal" aria-hidden="true" />
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
-                {stage.description}{" "}
-                <span className="text-foreground">
-                  {unlocked
-                    ? "Use Next step—the paper current follows each state."
-                    : "Predict to release the strips."}
-                </span>
-              </p>
-            </div>
-          )}
+          <div className="press-caption">
+            <span className="press-caption-pin" aria-hidden="true" />
+            <p>
+              <strong>{stage.title}.</strong> {stage.description}
+            </p>
+          </div>
 
-          <div className="story-playback mt-3 border-t border-border pt-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div
-                className="segmented flex w-fit rounded-xl p-0.5"
-                role="group"
-                aria-label="Preparation path"
-              >
+          <div className="press-playback">
+            <div className="press-playback-top">
+              <div className="press-route-switch" role="group" aria-label="Preparation path">
                 {(["baseline", "patch"] as const).map((value) => (
                   <Button
                     key={value}
@@ -454,24 +531,22 @@ export function MechanismStory({
                     aria-pressed={path === value}
                     disabled={!unlocked}
                     onClick={() => changePath(value)}
-                    className="rounded-lg px-3 capitalize"
                   >
-                    {value}
+                    {value === "baseline" ? "Two-pass" : "One-pass"}
                   </Button>
                 ))}
               </div>
-              <p className="text-[10px] tabular-nums text-muted-foreground">
-                Step {step + 1}/{stages.length}
+              <p className="press-step-count">
+                Impression {step + 1}/{stages.length}
               </p>
             </div>
-            <h3 className="mt-2 text-sm font-medium leading-snug">{stage.title}</h3>
 
             <label htmlFor="mechanism-step" className="sr-only">
               Step through the preparation path
             </label>
             <input
               id="mechanism-step"
-              className="mechanism-range mt-1.5 w-full"
+              className="mechanism-range press-range mt-1.5 w-full"
               type="range"
               min={0}
               max={stages.length - 1}
@@ -483,7 +558,7 @@ export function MechanismStory({
               onChange={(event) => move(Number(event.target.value))}
               onKeyDown={onStepKey}
             />
-            <ol className="flex flex-wrap gap-1" aria-label="Mechanism stages">
+            <ol className="press-stage-buttons" aria-label="Mechanism stages">
               {stages.map((item, index) => (
                 <li key={item.short}>
                   <button
@@ -491,46 +566,53 @@ export function MechanismStory({
                     aria-current={step === index ? "step" : undefined}
                     disabled={!unlocked}
                     onClick={() => move(index)}
-                    className="rounded-full px-1.5 py-0.5 text-[10px] text-muted-foreground underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 aria-current:bg-signal/15 aria-current:text-signal"
                   >
                     {item.short}
                   </button>
                 </li>
               ))}
             </ol>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              <Button
-                type="button"
-                variant="instrument"
-                size="sm"
-                onClick={() => move(step - 1)}
-                disabled={!unlocked || step === 0}
-                aria-label="Previous mechanism step"
-              >
-                <ArrowLeft /> Back
-              </Button>
+
+            <div className="press-control-dock">
+              <div className="press-small-controls">
+                <Button
+                  type="button"
+                  variant="instrument"
+                  size="sm"
+                  onClick={() => move(step - 1)}
+                  disabled={!unlocked || step === 0}
+                  aria-label="Previous mechanism step"
+                >
+                  <ArrowLeft /> Back
+                </Button>
+                <Button type="button" variant="instrument" size="sm" onClick={resetChallenge}>
+                  <RotateCcw /> {challengeComplete ? "Replay challenge" : "Reset"}
+                </Button>
+              </div>
               <Button
                 type="button"
                 variant="signal"
-                size="sm"
+                aria-label="Next step"
                 onClick={() => move(step + 1)}
                 disabled={!unlocked || routeComplete}
+                className="press-lever-button"
               >
-                Next step <ArrowRight />
+                <span className="press-lever-icon" aria-hidden="true">
+                  <i />
+                </span>
+                {unlocked ? "Pull lever" : "Predict to unlock"}
+                <ArrowRight />
               </Button>
               {routeComplete && !completed[otherPath] && (
                 <Button
                   type="button"
                   variant="signal"
-                  size="sm"
                   onClick={() => changePath(otherPath)}
+                  className="press-next-route"
                 >
                   Run {otherPath} route <ArrowRight />
                 </Button>
               )}
-              <Button type="button" variant="instrument" size="sm" onClick={resetChallenge}>
-                <RotateCcw /> {challengeComplete ? "Replay challenge" : "Reset"}
-              </Button>
             </div>
           </div>
 
@@ -538,26 +620,21 @@ export function MechanismStory({
             <div
               data-testid="prediction-result"
               data-correct={prediction === "same"}
-              className="order-reveal mt-2 border-t border-signal/30 pt-3 motion-safe:animate-sf-in"
+              className="press-order-ticket motion-safe:animate-sf-in"
             >
-              <p className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-signal">
-                <Check className="size-3.5" />
-                {prediction === "same" ? "Prediction confirmed" : "The order is the surprise"}
-              </p>
-              <h3 className="mt-1 text-xl font-medium leading-tight tracking-[-0.025em]">
-                Same documents. Same order. One less traversal.
-              </h3>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
-                You predicted {prediction === "same" ? "the same order" : "a change"}. Both routes
-                retain A, B, D, E, G, H in that sequence.
-              </p>
-              <Button
-                type="button"
-                variant="instrument"
-                size="sm"
-                onClick={resetChallenge}
-                className="mt-1.5 px-0"
-              >
+              <div className="press-order-stamp" aria-hidden="true">
+                ORDER
+                <br />
+                MATCHES
+              </div>
+              <div>
+                <p>
+                  {prediction === "same" ? "Prediction confirmed" : "The order is the surprise"}
+                </p>
+                <h3>A · B · D · E · G · H</h3>
+                <p>Same documents. Same order. One less traversal.</p>
+              </div>
+              <Button type="button" variant="instrument" size="sm" onClick={resetChallenge}>
                 <RotateCcw /> Replay with a new prediction
               </Button>
             </div>
@@ -566,20 +643,16 @@ export function MechanismStory({
           {challengeComplete && point && (
             <div
               data-testid="measured-reveal"
-              className="measured-reveal mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-signal/30 pt-3 motion-safe:animate-sf-in"
+              className="press-measured-ticket motion-safe:animate-sf-in"
             >
               <div>
-                <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-signal">
-                  Measured separately · source JSON
-                </p>
-                <p className="mt-1 text-xl font-medium tabular-nums">
+                <p>Measured separately · official source JSON</p>
+                <p className="press-measured-values">
                   {point.baseRate?.toLocaleString("en-US", { maximumFractionDigits: 1 })} →{" "}
                   {point.headRate?.toLocaleString("en-US", { maximumFractionDigits: 1 })}{" "}
-                  <span className="text-[11px] font-normal text-muted-foreground">
-                    input rows/s
-                  </span>
+                  <span>input rows/s</span>
                 </p>
-                <p className="mt-0.5 text-[9px] text-muted-foreground">
+                <p className="press-measured-source">
                   {sourceName} · {result.repeats ?? "Unrecorded"} repeats per side · all recorded
                   checks passed
                 </p>

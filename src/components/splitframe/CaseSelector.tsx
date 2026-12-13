@@ -18,10 +18,8 @@ export function CaseSelector({
   onChange: (id: CaseId) => void;
 }) {
   return (
-    <div className="min-w-0 w-full sm:w-auto">
-      <p className="mb-1.5 hidden text-[10px] uppercase tracking-widest text-muted-foreground sm:block">
-        Evidence library · submitted Gemma first run leads
-      </p>
+    <div className="min-w-0 w-[calc(100%-6.5rem)] sm:w-auto">
+      <p className="sr-only">Evidence library · submitted Gemma first run leads</p>
       <Select
         value={value ?? ""}
         onValueChange={(next) => {
@@ -31,7 +29,7 @@ export function CaseSelector({
       >
         <SelectTrigger
           aria-label="Evidence case"
-          className="h-12 w-full rounded-xl border-0 bg-surface-2 px-4 text-sm shadow-none sm:w-[340px]"
+          className="h-10 w-full rounded-full border-border bg-surface-2 px-4 text-sm shadow-none sm:w-[340px]"
         >
           <SelectValue placeholder="Local file · choose built-in evidence" />
         </SelectTrigger>
@@ -51,7 +49,7 @@ export function CaseSelector({
           <SelectSeparator />
           <SelectGroup>
             <SelectLabel className="text-xs text-muted-foreground">
-              Separate tracks · prepared, not handed in
+              Public submissions · separate model tracks
             </SelectLabel>
             {caseIds
               .filter((id) => id !== "gemma" && id !== "gemma-first" && id !== "example")

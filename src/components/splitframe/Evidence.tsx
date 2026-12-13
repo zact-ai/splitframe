@@ -225,10 +225,7 @@ export function Evidence({
   const tone =
     s === "check-failed" || s === "base-only" ? "fail" : s === "head-only" ? "cap" : "plain";
   return (
-    <section
-      aria-labelledby="evidence-title"
-      className="border-t border-border pt-5 lg:border-t-0 lg:border-l lg:pl-7"
-    >
+    <section aria-labelledby="evidence-title" className="evidence-inspector">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="evidence-title" className="text-[22px] font-semibold tracking-tight">
           <span className="text-signal">{pointLabel(p)}</span>{" "}

@@ -46,3 +46,9 @@
 
 - [x] Recompose the opening as a first-viewport interactive exhibit with oversized state-driven document choreography.
 - [x] Verify 1280×720 and 375px visuals, mouse/keyboard completion, reduced motion and synthetic evidence; keep undeployed.
+
+# The One-Pass Press
+
+- [x] Build an original illustrated print-room challenge with tactile lever, state-driven rollers, reject stamps and completion ticket.
+- [x] Carry the midnight/pulp/vermilion/mint art direction into the evidence workbench without altering evidence logic.
+- [x] Verify 1280×720 and 375px screenshots, pointer/keyboard flows, reduced motion, tests/build/lint and synthetic safeguards; keep undeployed.

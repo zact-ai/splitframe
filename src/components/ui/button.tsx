@@ -11,7 +11,7 @@ const buttonVariants = cva(
       variant: {
         instrument:
           "bg-transparent text-muted-foreground hover:bg-foreground/5 hover:text-foreground aria-pressed:bg-signal/10 aria-pressed:text-signal",
-        signal: "bg-signal text-accent-foreground hover:bg-signal/90",
+        signal: "bg-signal text-signal-foreground hover:bg-signal/90",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
